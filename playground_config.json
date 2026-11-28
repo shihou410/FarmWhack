@@ -1,0 +1,96 @@
+{
+  "schema": [
+    {
+      "name": "spawnSpeedMultiplier",
+      "type": "number",
+      "label": "Mole Speed Multiplier",
+      "default": 1.0,
+      "min": 0.6,
+      "max": 2.0,
+      "step": 0.1
+    },
+    {
+      "name": "bombProbability",
+      "type": "number",
+      "label": "Bomb Mole Chance",
+      "default": 0.15,
+      "min": 0,
+      "max": 0.35,
+      "step": 0.02
+    },
+    {
+      "name": "easterProbability",
+      "type": "number",
+      "label": "Easter Egg Mole Chance",
+      "default": 0.05,
+      "min": 0.01,
+      "max": 0.15,
+      "step": 0.01
+    },
+    {
+      "name": "easterMoleHitPoints",
+      "type": "number",
+      "label": "Easter Egg Mole Hit Points",
+      "default": 20,
+      "min": 10,
+      "max": 50,
+      "step": 5
+    },
+    {
+      "name": "normalMolePoints",
+      "type": "number",
+      "label": "Normal Mole Points",
+      "default": 10,
+      "min": 5,
+      "max": 30,
+      "step": 5
+    },
+    {
+      "name": "goldenMolePoints",
+      "type": "number",
+      "label": "Golden Mole Points",
+      "default": 35,
+      "min": 20,
+      "max": 80,
+      "step": 5
+    },
+    {
+      "name": "maxComboMultiplier",
+      "type": "number",
+      "label": "Max Combo Multiplier",
+      "default": 4,
+      "min": 1,
+      "max": 6,
+      "step": 1
+    },
+    {
+      "name": "comboDuration",
+      "type": "number",
+      "label": "Combo Countdown (s)",
+      "default": 3.0,
+      "min": 1.5,
+      "max": 6.0,
+      "step": 0.5
+    },
+    {
+      "name": "defaultMusicVolume",
+      "type": "number",
+      "label": "Default Music Volume",
+      "default": 0.3,
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  ],
+  "values": {
+    "spawnSpeedMultiplier": 1.0,
+    "bombProbability": 0.15,
+    "easterProbability": 0.05,
+    "easterMoleHitPoints": 20,
+    "normalMolePoints": 10,
+    "goldenMolePoints": 35,
+    "maxComboMultiplier": 4,
+    "comboDuration": 3.0,
+    "defaultMusicVolume": 0.3
+  }
+}

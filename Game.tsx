@@ -1811,7 +1811,7 @@ function Scene({
       const fromStart = prevStatusRef.current === 'START';
       resetTransientEffects(!fromStart);
       g.selectedHole = 4;
-      g.introTimer = fromStart ? 0.72 : 0.16;
+      g.introTimer = fromStart ? 1.05 : 0.16;
       g.spawnCooldown = fromStart ? 0.18 : 0.12;
       g.combo = 0;
       g.comboTimeLeft = 0;
@@ -1820,10 +1820,14 @@ function Scene({
       g.playElapsed = 0;
       const holes = holesRuntime.current;
       for (let i = 0; i < 9; i++) {
-        if (fromStart) {
+        const isVisibleMole =
+          holes[i].phase === 'UP' ||
+          holes[i].phase === 'RISING' ||
+          holes[i].phase === 'FALLING';
+        if (fromStart || isVisibleMole) {
           holes[i].phase = 'FALLING';
-          holes[i].timer = 0;
-          holes[i].duration = 0.36;
+          holes[i].timer = fromStart ? -0.12 : 0;
+          holes[i].duration = fromStart ? 0.68 : 0.36;
           holes[i].stunTimer = 0;
           holes[i].hitFlashTimer = 0;
         } else {
@@ -2381,8 +2385,9 @@ function Scene({
           sx = 1.32;
           sz = 1.32;
         } else if (h.phase === 'FALLING') {
-          const t = Math.min(1, h.timer / h.duration);
-          yPos = THREE.MathUtils.lerp(0.44, -0.9, t * t);
+          const t = Math.max(0, Math.min(1, h.timer / h.duration));
+          const curve = h.duration > 0.4 ? t : t * t;
+          yPos = THREE.MathUtils.lerp(0.44, -0.95, curve);
         }
 
         refs.moleGroup.visible = h.phase !== 'HIDDEN' && h.phase !== 'TELEGRAPH';
@@ -2856,9 +2861,12 @@ function Scene({
             <group
               ref={(el) => {
                 slotRefs.current[idx].moleGroup = el;
+                if (el && !el.userData.inited) {
+                  el.userData.inited = true;
+                  el.position.set(0, -0.95, 0);
+                  el.visible = false;
+                }
               }}
-              position={[0, -0.95, 0]}
-              visible={false}
               onPointerDown={(e) => {
                 const phase = holesRuntime.current[idx].phase;
                 if (phase === 'RISING' || phase === 'UP' || phase === 'FALLING') {

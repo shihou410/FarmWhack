@@ -52,6 +52,7 @@ export interface TranslationDict {
   gameOverDesc: (score: number, hits: number, maxCombo: number) => string;
   leaderboardTitle: string;
   leaderboardBtn: string;
+  shareBtn: string;
   leaderboardEmpty: string;
   leaderboardScoreUnit: string;
   leaderboardStats: (hits: number, maxCombo: number) => string;
@@ -119,6 +120,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       `Boom! You hit a bomb! Score: ${score} · Hits: ${hits} · Best Combo: ${maxCombo}`,
     leaderboardTitle: 'Local Leaderboard',
     leaderboardBtn: 'Ranks',
+    shareBtn: 'Share',
     leaderboardEmpty: 'No runs recorded yet. Play a round to set the first score!',
     leaderboardScoreUnit: 'pts',
     leaderboardStats: (hits, maxCombo) =>
@@ -186,6 +188,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
       `砸到炸弹，游戏结束！本次得分：${score} 分 · 命中 ${hits} 只 · 最高连击：${maxCombo}`,
     leaderboardTitle: '本地排行榜',
     leaderboardBtn: '排行榜',
+    shareBtn: '分享',
     leaderboardEmpty: '暂无本地成绩记录，快来挑战第一局吧！',
     leaderboardScoreUnit: '分',
     leaderboardStats: (hits, maxCombo) =>

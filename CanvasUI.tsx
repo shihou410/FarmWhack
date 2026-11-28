@@ -51,6 +51,7 @@ export interface CanvasUICallbacks {
   onOpenLeaderboard: () => void;
   onCloseLeaderboard: () => void;
   onClearLeaderboard: () => void;
+  onShareGame?: () => void;
 }
 
 export interface CanvasUIHandle {
@@ -2043,8 +2044,13 @@ export function CanvasUI({
         }
         curY += primaryBtnH + 12;
 
-        // Secondary Row: Local Leaderboard + Main Menu (Equal 2-Column)
-        const secW = (innerW - statGap) * 0.5;
+        // Secondary Row: Leaderboard + Share + Main Menu
+        const hasShare = typeof cb.onShareGame === 'function';
+        const secGap = hasShare ? 8 : statGap;
+        const secCols = hasShare ? 3 : 2;
+        const secW = (innerW - secGap * (secCols - 1)) / secCols;
+        const secFontPx = hasShare ? (isNarrow ? 13 : 14) : isNarrow ? 15 : 16;
+
         const lbRes = drawTactileButton(
           ctx,
           scoreBoxX,
@@ -2063,14 +2069,15 @@ export function CanvasUI({
             isPressed: isRegionPressed('btn_go_lb'),
           },
         );
-        ctx.font = `800 ${isNarrow ? 15 : 16}px ${fontStack}`;
+        ctx.font = `800 ${secFontPx}px ${fontStack}`;
         const lbShortText = t.leaderboardBtn;
         const ltW = ctx.measureText(lbShortText).width;
-        const lStart = scoreBoxX + secW * 0.5 - (17 + 6 + ltW) * 0.5;
-        drawTrophyIcon(ctx, lStart + 8.5, lbRes.drawY + secBtnH * 0.5, 17, '#fde047');
+        const lIconSz = hasShare ? 15 : 17;
+        const lStart = scoreBoxX + secW * 0.5 - (lIconSz + 5 + ltW) * 0.5;
+        drawTrophyIcon(ctx, lStart + lIconSz * 0.5, lbRes.drawY + secBtnH * 0.5, lIconSz, '#fde047');
         ctx.fillStyle = '#fef3c7';
         ctx.textAlign = 'left';
-        ctx.fillText(lbShortText, lStart + 23, lbRes.drawY + secBtnH * 0.5 + 1);
+        ctx.fillText(lbShortText, lStart + lIconSz + 5, lbRes.drawY + secBtnH * 0.5 + 1);
         if (elapsed > 140) {
           regions.push({
             id: 'btn_go_lb',
@@ -2082,7 +2089,47 @@ export function CanvasUI({
           });
         }
 
-        const mmX = scoreBoxX + secW + statGap;
+        if (hasShare && cb.onShareGame) {
+          const shareX = scoreBoxX + secW + secGap;
+          const shareRes = drawTactileButton(
+            ctx,
+            shareX,
+            curY,
+            secW,
+            secBtnH,
+            secBtnH * 0.5,
+            {
+              fill: '#0284c7',
+              hoverFill: '#0ea5e9',
+              border: '#7dd3fc',
+              borderWidth: 1.5,
+              lipColor: '#0c4a6e',
+              lipHeight: 3,
+              isHovered: hoveredIdRef.current === 'btn_go_share',
+              isPressed: isRegionPressed('btn_go_share'),
+            },
+          );
+          ctx.font = `800 ${secFontPx}px ${fontStack}`;
+          ctx.fillStyle = '#f0f9ff';
+          ctx.textAlign = 'center';
+          ctx.fillText(
+            t.shareBtn,
+            shareX + secW * 0.5,
+            shareRes.drawY + secBtnH * 0.5 + 1,
+          );
+          if (elapsed > 140) {
+            regions.push({
+              id: 'btn_go_share',
+              x: cardCx + (shareX - cardCx) * fitScale,
+              y: cardCy + (curY - cardCy) * fitScale,
+              w: secW * fitScale,
+              h: secBtnH * fitScale,
+              action: cb.onShareGame,
+            });
+          }
+        }
+
+        const mmX = scoreBoxX + (secW + secGap) * (secCols - 1);
         const mmRes = drawTactileButton(ctx, mmX, curY, secW, secBtnH, secBtnH * 0.5, {
           fill: '#27272a',
           hoverFill: '#3f3f46',
@@ -2093,13 +2140,14 @@ export function CanvasUI({
           isHovered: hoveredIdRef.current === 'btn_go_mm',
           isPressed: isRegionPressed('btn_go_mm'),
         });
-        ctx.font = `700 ${isNarrow ? 15 : 16}px ${fontStack}`;
+        ctx.font = `700 ${secFontPx}px ${fontStack}`;
         const mmTxtW = ctx.measureText(t.mainMenu).width;
-        const mmStart = mmX + secW * 0.5 - (17 + 6 + mmTxtW) * 0.5;
-        drawHomeIcon(ctx, mmStart + 8.5, mmRes.drawY + secBtnH * 0.5, 17, '#f4f4f5');
+        const mmIconSz = hasShare ? 15 : 17;
+        const mmStart = mmX + secW * 0.5 - (mmIconSz + 5 + mmTxtW) * 0.5;
+        drawHomeIcon(ctx, mmStart + mmIconSz * 0.5, mmRes.drawY + secBtnH * 0.5, mmIconSz, '#f4f4f5');
         ctx.fillStyle = '#f4f4f5';
         ctx.textAlign = 'left';
-        ctx.fillText(t.mainMenu, mmStart + 23, mmRes.drawY + secBtnH * 0.5 + 1);
+        ctx.fillText(t.mainMenu, mmStart + mmIconSz + 5, mmRes.drawY + secBtnH * 0.5 + 1);
         if (elapsed > 140) {
           regions.push({
             id: 'btn_go_mm',

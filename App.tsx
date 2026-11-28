@@ -21,6 +21,16 @@ import type {FeedbackPopup} from './types';
 import {gameAudio} from './utils';
 import BackgroundMusic from './utils/BackgroundMusic';
 import {GameState, useIsMobile} from './utils/helper';
+import {
+  initTapTapLifecycle,
+  loadTapCloudBestScore,
+  openTapLeaderboard,
+  saveTapCloudBestScore,
+  shareTapGame,
+  submitTapLeaderboardScore,
+  vibrateTapLong,
+  vibrateTapShort,
+} from './utils/taptap';
 
 const BEST_SCORE_STORAGE_KEY = 'meadow_mole_best_score_v1';
 const LEADERBOARD_STORAGE_KEY = 'meadow_mole_leaderboard_v1';
@@ -160,6 +170,7 @@ export default function App() {
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>(() =>
     readLeaderboard(),
   );
+  const [cloudBestScore, setCloudBestScore] = useState<number>(0);
   const [lastRunId, setLastRunId] = useState<string | null>(null);
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
   const [confirmClearLb, setConfirmClearLb] = useState(false);
@@ -282,6 +293,26 @@ export default function App() {
     tryFinishLoading();
   }, [tryFinishLoading]);
 
+  // TapTap Minigame / H5 lifecycle, share sceneParam, and cloud save sync
+  useEffect(() => {
+    const cleanup = initTapTapLifecycle({
+      onHide: () => {
+        if (gameStateRef.current.status === 'PLAYING') {
+          setIsGameMenuOpen(true);
+        }
+      },
+    });
+    loadTapCloudBestScore().then((cloudBest) => {
+      if (cloudBest && cloudBest > 0) {
+        setCloudBestScore(cloudBest);
+        if (cloudBest > readBestScore()) {
+          writeBestScore(cloudBest);
+        }
+      }
+    });
+    return cleanup;
+  }, []);
+
   useEffect(() => {
     gameAudio.setVolume(getConfig('defaultSfxVolume'));
   }, []);
@@ -309,6 +340,7 @@ export default function App() {
       setIsNewRecord(true);
       setShowNewRecordPopup(true);
       gameAudio.playNewRecordFanfare();
+      vibrateTapShort('heavy');
     }
   }, [gameState.score, gameState.status]);
 
@@ -331,6 +363,11 @@ export default function App() {
       if (!runRecordedRef.current) {
         runRecordedRef.current = true;
         const snapshot = gameStateRef.current;
+        submitTapLeaderboardScore(snapshot.score);
+        if (snapshot.score > runInitialBestRef.current && snapshot.score > 0) {
+          setCloudBestScore((prev) => Math.max(prev, snapshot.score));
+          saveTapCloudBestScore(snapshot.score);
+        }
         const entry: LeaderboardEntry = {
           id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
           score: snapshot.score,
@@ -490,14 +527,22 @@ export default function App() {
 
   const isPaused = isGameMenuOpen;
   const isMusicPlaying =
-    ['PLAYING', 'PAUSED'].includes(gameState.status) && !isPaused;
+    !isLoading &&
+    ['START', 'PLAYING', 'PAUSED'].includes(gameState.status) &&
+    !isPaused;
 
   const handleFeedbackPopup = useCallback((popup: Omit<FeedbackPopup, 'id'>) => {
     canvasUiRef.current?.pushFeedback(popup);
+    if (popup.variant !== 'bomb') {
+      vibrateTapShort(
+        popup.variant === 'golden' || popup.variant === 'easter' ? 'medium' : 'light',
+      );
+    }
   }, []);
 
   const handleBombFlash = useCallback(() => {
     canvasUiRef.current?.triggerBombFlash();
+    vibrateTapLong();
   }, []);
 
   const handleClearUiEffects = useCallback(() => {
@@ -510,10 +555,12 @@ export default function App() {
       score: gameState.score,
       bestScore: Math.max(
         readBestScore(),
+        cloudBestScore,
         gameState.score,
         leaderboard[0]?.score ?? 0,
       ),
-      hasHistory: leaderboard.length > 0 || readBestScore() > 0,
+      hasHistory:
+        leaderboard.length > 0 || readBestScore() > 0 || cloudBestScore > 0,
       combo: gameState.combo ?? 0,
       maxCombo: gameState.maxCombo ?? 0,
       hitCount: gameState.hitCount ?? 0,
@@ -585,8 +632,18 @@ export default function App() {
       onToggleLanguage: toggleLanguage,
       onOpenLeaderboard: () => {
         gameAudio.playCrispClick();
+        if (openTapLeaderboard()) return;
         setConfirmClearLb(false);
         setIsLeaderboardOpen(true);
+      },
+      onShareGame: () => {
+        gameAudio.playCrispClick();
+        const best = Math.max(
+          readBestScore(),
+          cloudBestScore,
+          gameStateRef.current.score,
+        );
+        shareTapGame(best);
       },
       onCloseLeaderboard: () => {
         gameAudio.playCrispClick();

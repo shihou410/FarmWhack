@@ -858,6 +858,7 @@ export function CanvasUI({
       const regions: HitRegion[] = [];
       const isNarrow = w < 640;
       const isShort = h < 540;
+      const isCompact = isNarrow || isShort;
 
       // Track transient animation start timestamps
       if (s.showNewRecordPopup && !prevNewRecordPopupRef.current) {
@@ -1113,14 +1114,14 @@ export function CanvasUI({
       // 3. IN-GAME HUD (Score, Combo Countdown Bar, Settings, New Record, Hints, Mobile D-Pad)
       // ----------------------------------------------------------------------
       if (s.status === 'PLAYING') {
-        const padX = isNarrow ? 14 : 22;
-        const topY = isNarrow ? 14 : 18;
+        const padX = isCompact ? 12 : 22;
+        const topY = isShort ? 16 : isNarrow ? 20 : 22;
 
         // Top-Center Score (smooth rolling count-up + gentle scale pop)
         ctx.save();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        ctx.font = `900 ${isNarrow ? 12 : 14}px ${fontStack}`;
+        ctx.font = `900 ${isCompact ? 11 : 14}px ${fontStack}`;
         strokeAndFillText(ctx, t.score, w * 0.5, topY, '#fde68a', '#451a03', 3.5, 2);
 
         let scoreScale = 1;
@@ -1134,8 +1135,8 @@ export function CanvasUI({
           }
         }
         const shownScore = Math.round(displayScoreRef.current);
-        const scoreY = topY + (isNarrow ? 15 : 18);
-        const scoreFontSize = isNarrow ? 38 : 48;
+        const scoreY = topY + (isCompact ? 13 : 18);
+        const scoreFontSize = isShort ? 30 : isNarrow ? 36 : 48;
         ctx.translate(w * 0.5, scoreY + scoreFontSize * 0.5);
         ctx.scale(scoreScale, scoreScale);
         ctx.textBaseline = 'middle';
@@ -1147,31 +1148,31 @@ export function CanvasUI({
           0,
           '#fde047',
           '#451a03',
-          6.5,
-          4,
+          isCompact ? 5.5 : 6.5,
+          isCompact ? 3 : 4,
         );
         ctx.restore();
 
         // Top-Right Settings Gear Button (Icon Only)
-        const gearSize = isNarrow ? 44 : 48;
+        const gearSize = isShort ? 36 : isNarrow ? 40 : 48;
         const gearX = w - padX - gearSize;
         const gearY = topY;
         const gearId = 'btn_settings';
-        drawTactileButton(ctx, gearX, gearY, gearSize, gearSize, 12, {
+        drawTactileButton(ctx, gearX, gearY, gearSize, gearSize, isCompact ? 10 : 12, {
           fill: 'rgba(245, 158, 11, 0.96)',
           hoverFill: '#fbbf24',
           border: 'rgba(69, 26, 3, 0.85)',
           borderWidth: 2,
           lipColor: 'rgba(69, 26, 3, 0.85)',
-          lipHeight: 4,
+          lipHeight: isCompact ? 3 : 4,
           isHovered: hoveredIdRef.current === gearId,
           isPressed: isRegionPressed(gearId),
         });
         drawGearIcon(
           ctx,
           gearX + gearSize * 0.5,
-          gearY + gearSize * 0.5 + (isRegionPressed(gearId) ? 3 : 0),
-          23,
+          gearY + gearSize * 0.5 + (isRegionPressed(gearId) ? 2.5 : 0),
+          isShort ? 19 : isNarrow ? 21 : 23,
           '#451a03',
         );
         if (!s.isGameMenuOpen && !s.isLeaderboardOpen) {
@@ -1354,110 +1355,6 @@ export function CanvasUI({
           ctx.fillText(t.newRecordSubtitle, 0, 16);
           ctx.restore();
         }
-
-        // Mobile Touch Controls (Bottom-left D-Pad + Bottom-right Whack Button; hidden in portrait mode)
-        if (s.isMobile && h <= w && !s.isGameMenuOpen && !s.isLeaderboardOpen) {
-          const btnSz = 48;
-          const gap = 4;
-          const leftOrigin = 32;
-          const bottomMargin = 24;
-          const row2Y = h - bottomMargin - btnSz;
-          const row1Y = row2Y - gap - btnSz;
-
-          const dpadDefs: Array<{
-            id: string;
-            action: 'up' | 'down' | 'left' | 'right';
-            x: number;
-            y: number;
-            label: string;
-          }> = [
-            {id: 'dpad_up', action: 'up', x: leftOrigin + btnSz + gap, y: row1Y, label: '▲'},
-            {id: 'dpad_left', action: 'left', x: leftOrigin, y: row2Y, label: '◀'},
-            {id: 'dpad_down', action: 'down', x: leftOrigin + btnSz + gap, y: row2Y, label: '▼'},
-            {id: 'dpad_right', action: 'right', x: leftOrigin + (btnSz + gap) * 2, y: row2Y, label: '▶'},
-          ];
-
-          for (const d of dpadDefs) {
-            const pressed = isRegionPressed(d.id);
-            drawTactileButton(ctx, d.x, d.y, btnSz, btnSz, 12, {
-              fill: pressed ? 'rgba(217, 119, 6, 0.92)' : 'rgba(69, 26, 3, 0.82)',
-              border: 'rgba(251, 191, 36, 0.65)',
-              borderWidth: 1.5,
-              lipColor: 'rgba(0, 0, 0, 0.35)',
-              lipHeight: 2,
-              isPressed: pressed,
-            });
-            ctx.fillStyle = '#fef3c7';
-            ctx.font = `900 19px ${fontStack}`;
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(
-              d.label,
-              d.x + btnSz * 0.5,
-              d.y + btnSz * 0.5 + (pressed ? 2 : 0),
-            );
-            regions.push({
-              id: d.id,
-              x: d.x,
-              y: d.y,
-              w: btnSz,
-              h: btnSz,
-              holdAction: d.action,
-            });
-          }
-
-          // Bottom-right circular Whack button
-          const whackSz = 62;
-          const whackX = w - 30 - whackSz;
-          const whackY = h - 22 - whackSz;
-          const whackPressed = isRegionPressed('btn_whack');
-          ctx.save();
-          ctx.fillStyle = 'rgba(69, 26, 3, 0.55)';
-          ctx.beginPath();
-          ctx.arc(
-            whackX + whackSz * 0.5,
-            whackY + whackSz * 0.5 + 3,
-            whackSz * 0.5,
-            0,
-            Math.PI * 2,
-          );
-          ctx.fill();
-
-          ctx.fillStyle = whackPressed ? '#fbbf24' : '#f59e0b';
-          ctx.beginPath();
-          ctx.arc(
-            whackX + whackSz * 0.5,
-            whackY + whackSz * 0.5 + (whackPressed ? 2 : 0),
-            whackSz * 0.5,
-            0,
-            Math.PI * 2,
-          );
-          ctx.fill();
-          ctx.strokeStyle = '#fde68a';
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-
-          ctx.fillStyle = '#451a03';
-          ctx.font = `900 ${s.lang === 'zh' ? 17 : 13}px ${fontStack}`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(
-            t.whackBtn,
-            whackX + whackSz * 0.5,
-            whackY + whackSz * 0.5 + (whackPressed ? 2 : 0),
-          );
-          ctx.restore();
-
-          regions.push({
-            id: 'btn_whack',
-            x: whackX,
-            y: whackY,
-            w: whackSz,
-            h: whackSz,
-            circle: true,
-            holdAction: 'confirm',
-          });
-        }
       }
 
       // ----------------------------------------------------------------------
@@ -1495,12 +1392,16 @@ export function CanvasUI({
 
         // Hero Wooden Farm Signboard Plaque
         const isTightHoriz = w < 740;
-        const maxPlaqueW = isTightHoriz ? w - 34 : Math.min(430, w - 270);
-        const plaqueW = Math.max(250, maxPlaqueW);
-        const plaqueH = isShort ? 72 : isNarrow ? 84 : 94;
+        const maxPlaqueW = isShort
+          ? Math.min(300, Math.max(220, w * 0.44))
+          : isTightHoriz
+            ? w - 40
+            : Math.min(430, w - 270);
+        const plaqueW = Math.max(220, maxPlaqueW);
+        const plaqueH = isShort ? 56 : isNarrow ? 72 : 94;
         const plaqueX = (w - plaqueW) * 0.5;
-        const emblemR = isShort ? 22 : isNarrow ? 27 : 31;
-        const plaqueY = isShort ? 24 : 46;
+        const emblemR = isShort ? 17 : isNarrow ? 23 : 31;
+        const plaqueY = isShort ? 32 : isNarrow ? 48 : 56;
 
         // Rotating sunburst behind top emblem
         const emblemCx = w * 0.5;
@@ -1569,11 +1470,12 @@ export function CanvasUI({
         ctx.stroke();
 
         // 4 Brass Corner Rivets
+        const rivetInset = isShort ? 12 : 16;
         const rivetCoords = [
-          [plaqueX + 16, plaqueY + 16],
-          [plaqueX + plaqueW - 16, plaqueY + 16],
-          [plaqueX + 16, plaqueY + plaqueH - 16],
-          [plaqueX + plaqueW - 16, plaqueY + plaqueH - 16],
+          [plaqueX + rivetInset, plaqueY + rivetInset],
+          [plaqueX + plaqueW - rivetInset, plaqueY + rivetInset],
+          [plaqueX + rivetInset, plaqueY + plaqueH - rivetInset],
+          [plaqueX + plaqueW - rivetInset, plaqueY + plaqueH - rivetInset],
         ];
         for (const [rx, ry] of rivetCoords) {
           ctx.fillStyle = '#fde047';
@@ -1630,13 +1532,13 @@ export function CanvasUI({
         ctx.restore();
 
         // Main Game Title inside the signboard
-        let titleFontSize = isNarrow ? 34 : isShort ? 30 : 42;
+        let titleFontSize = isShort ? 24 : isNarrow ? 30 : 42;
         ctx.font = `900 ${titleFontSize}px ${fontStack}`;
         const maxTitleW = plaqueW - 44;
         const measuredTitleW = ctx.measureText(t.title).width;
         if (measuredTitleW > maxTitleW && measuredTitleW > 0) {
           titleFontSize = Math.max(
-            24,
+            18,
             Math.floor((titleFontSize * maxTitleW) / measuredTitleW),
           );
           ctx.font = `900 ${titleFontSize}px ${fontStack}`;
@@ -1666,9 +1568,9 @@ export function CanvasUI({
         ctx.restore();
 
         // Harvest Green Tagline Ribbon overlapping bottom of signboard
-        ctx.font = `900 ${isNarrow ? 11.5 : 12.5}px ${fontStack}`;
-        const tagW = Math.min(plaqueW - 18, ctx.measureText(t.coverTagline).width + 32);
-        const tagH = isShort ? 24 : 26;
+        ctx.font = `900 ${isCompact ? 10.5 : 12.5}px ${fontStack}`;
+        const tagW = Math.min(plaqueW - 18, ctx.measureText(t.coverTagline).width + (isShort ? 24 : 32));
+        const tagH = isShort ? 20 : isNarrow ? 22 : 26;
         const tagX = (w - tagW) * 0.5;
         const tagY = plaqueY + plaqueH - tagH * 0.35;
 
@@ -1694,14 +1596,14 @@ export function CanvasUI({
         // Best Score Trophy Badge tucked below the ribbon (Only shown when history exists)
         if (s.hasHistory) {
           const bestText = t.gameOverBestLabel(s.bestScore);
-          const badgeH = isShort ? 28 : 32;
-          const badgeFontSize = isNarrow || isShort ? 13 : 14;
+          const badgeH = isShort ? 22 : isNarrow ? 26 : 32;
+          const badgeFontSize = isShort ? 11.5 : isNarrow ? 12.5 : 14;
           ctx.font = `900 ${badgeFontSize}px ${fontStack}`;
           const bestTextW = ctx.measureText(bestText).width;
-          const iconSize = isShort ? 15 : 17;
-          const badgeW = Math.min(w - 40, bestTextW + iconSize + 36);
+          const iconSize = isShort ? 13 : isNarrow ? 15 : 17;
+          const badgeW = Math.min(w - 40, bestTextW + iconSize + (isShort ? 26 : 36));
           const badgeX = (w - badgeW) * 0.5;
-          const badgeY = tagY + tagH + (isShort ? 6 : 9);
+          const badgeY = tagY + tagH + (isShort ? 5 : 9);
 
           ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
           roundedRectPath(ctx, badgeX, badgeY + 3, badgeW, badgeH, badgeH * 0.5);
@@ -1738,10 +1640,14 @@ export function CanvasUI({
           hoveredIdRef.current === 'btn_start' || isRegionPressed('btn_start')
             ? 1
             : 1 + Math.sin(now * 0.0042) * 0.018;
-        const startW = Math.min(316, w - 48);
-        const startH = 62;
+        const startW = isShort
+          ? Math.min(210, Math.max(170, w * 0.36))
+          : isNarrow
+            ? Math.min(264, w - 56)
+            : Math.min(316, w - 48);
+        const startH = isShort ? 44 : isNarrow ? 52 : 62;
         const startX = (w - startW) * 0.5;
-        const startY = h - (isShort ? 34 : isNarrow ? 50 : 56) - startH;
+        const startY = h - (isShort ? 30 : isNarrow ? 56 : 68) - startH;
 
         ctx.save();
         ctx.translate(w * 0.5, startY + startH * 0.5);
@@ -1783,14 +1689,16 @@ export function CanvasUI({
           ctx.restore();
         }
 
-        ctx.font = `900 24px ${fontStack}`;
+        const startFontPx = isShort ? 17 : isNarrow ? 20 : 24;
+        const playIconSz = isShort ? 16 : isNarrow ? 19 : 22;
+        ctx.font = `900 ${startFontPx}px ${fontStack}`;
         const stTextW = ctx.measureText(t.startGame).width;
-        const groupStart = w * 0.5 - (22 + 10 + stTextW) * 0.5;
-        drawPlayIcon(ctx, groupStart + 11, startRes.drawY + startH * 0.5, 22, '#451a03');
+        const groupStart = w * 0.5 - (playIconSz + 9 + stTextW) * 0.5;
+        drawPlayIcon(ctx, groupStart + playIconSz * 0.5, startRes.drawY + startH * 0.5, playIconSz, '#451a03');
         ctx.fillStyle = '#451a03';
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(t.startGame, groupStart + 32, startRes.drawY + startH * 0.5 + 1);
+        ctx.fillText(t.startGame, groupStart + playIconSz + 9, startRes.drawY + startH * 0.5 + 1);
         ctx.restore();
 
         // Subtle cover control hint below Start button
@@ -1829,8 +1737,31 @@ export function CanvasUI({
 
         const cardW = Math.min(376, w - 32);
         const cardH = 288;
+        const settingsScale = Math.min(1, Math.max(0.68, (h - 24) / cardH));
         const cardX = (w - cardW) * 0.5;
         const cardY = (h - cardH) * 0.5;
+        const pushSettingsRegion = (
+          id: string,
+          rx: number,
+          ry: number,
+          rw: number,
+          rh: number,
+          action: () => void,
+        ) => {
+          regions.push({
+            id,
+            x: w * 0.5 + (rx - w * 0.5) * settingsScale,
+            y: h * 0.5 + (ry - h * 0.5) * settingsScale,
+            w: rw * settingsScale,
+            h: rh * settingsScale,
+            action,
+          });
+        };
+
+        ctx.save();
+        ctx.translate(w * 0.5, h * 0.5);
+        ctx.scale(settingsScale, settingsScale);
+        ctx.translate(-w * 0.5, -h * 0.5);
 
         ctx.fillStyle = '#2e1b0e';
         roundedRectPath(ctx, cardX, cardY, cardW, cardH, 20);
@@ -1883,14 +1814,7 @@ export function CanvasUI({
         ctx.fillStyle = s.isMusicMuted ? '#d4d4d8' : '#fef3c7';
         ctx.textAlign = 'left';
         ctx.fillText(mTxt, mStart + 24, musicRes.drawY + toggleH * 0.5 + 1);
-        regions.push({
-          id: 'btn_music',
-          x: cardX + innerPad,
-          y: row1Y,
-          w: halfW,
-          h: toggleH,
-          action: cb.onToggleMusic,
-        });
+        pushSettingsRegion('btn_music', cardX + innerPad, row1Y, halfW, toggleH, cb.onToggleMusic);
 
         // SFX Toggle
         const sfxX = cardX + innerPad + halfW + halfGap;
@@ -1919,14 +1843,7 @@ export function CanvasUI({
         ctx.fillStyle = s.isSfxMuted ? '#d4d4d8' : '#fef3c7';
         ctx.textAlign = 'left';
         ctx.fillText(sTxt, sStart + 24, sfxRes.drawY + toggleH * 0.5 + 1);
-        regions.push({
-          id: 'btn_sfx',
-          x: sfxX,
-          y: row1Y,
-          w: halfW,
-          h: toggleH,
-          action: cb.onToggleSfx,
-        });
+        pushSettingsRegion('btn_sfx', sfxX, row1Y, halfW, toggleH, cb.onToggleSfx);
 
         // Resume Game Button
         const row3Y = row1Y + toggleH + 16;
@@ -1948,14 +1865,7 @@ export function CanvasUI({
         ctx.fillStyle = '#451a03';
         ctx.textAlign = 'left';
         ctx.fillText(t.resumeGame, rStart + 26, resBtn.drawY + btnH * 0.5 + 1);
-        regions.push({
-          id: 'btn_resume',
-          x: cardX + innerPad,
-          y: row3Y,
-          w: innerW,
-          h: btnH,
-          action: cb.onResumeGame,
-        });
+        pushSettingsRegion('btn_resume', cardX + innerPad, row3Y, innerW, btnH, cb.onResumeGame);
 
         // Main Menu Button
         const row4Y = row3Y + btnH + 14;
@@ -1977,14 +1887,8 @@ export function CanvasUI({
         ctx.fillStyle = '#f4f4f5';
         ctx.textAlign = 'left';
         ctx.fillText(t.mainMenu, qStart + 26, quitRes.drawY + quitH * 0.5 + 1);
-        regions.push({
-          id: 'btn_quit',
-          x: cardX + innerPad,
-          y: row4Y,
-          w: innerW,
-          h: quitH,
-          action: cb.onQuitToMenu,
-        });
+        pushSettingsRegion('btn_quit', cardX + innerPad, row4Y, innerW, quitH, cb.onQuitToMenu);
+        ctx.restore();
       }
 
       // ----------------------------------------------------------------------

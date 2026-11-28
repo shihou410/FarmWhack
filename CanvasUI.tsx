@@ -1289,71 +1289,93 @@ export function CanvasUI({
           }
         }
 
-        // New Record Celebration Banner
+        // New Record Comic Starburst Popup (same style as impact word popups)
         if (s.showNewRecordPopup && newRecordStartRef.current !== null) {
           const elapsed = now - newRecordStartRef.current;
-          const p = Math.min(1, elapsed / 2600);
-          let bannerScale = 1;
-          let bannerAlpha = 1;
-          let offsetY = 0;
-          if (p < 0.14) {
-            const k = p / 0.14;
-            bannerScale = 0.35 + k * 0.81;
-            bannerAlpha = k;
-            offsetY = -16 * (1 - k);
-          } else if (p < 0.26) {
-            const k = (p - 0.14) / 0.12;
-            bannerScale = 1.16 - k * 0.2;
-          } else if (p < 0.82) {
-            bannerScale = 1.0;
-          } else {
-            const k = (p - 0.82) / 0.18;
-            bannerScale = 1.0 - k * 0.1;
-            bannerAlpha = Math.max(0, 1 - k);
-            offsetY = -18 * k;
+          const duration = 1250;
+          if (elapsed < duration) {
+            const tNorm = elapsed / duration;
+            const px = w * 0.5;
+            const py = isShort ? h * 0.34 : h * 0.28;
+
+            let burstScale = 1;
+            let burstAlpha = 1;
+            let burstAngleDeg = -8;
+            if (tNorm < 0.14) {
+              const k = tNorm / 0.14;
+              burstScale = 0.25 + k * 1.15;
+              burstAlpha = k;
+              burstAngleDeg += -14 + k * 20;
+            } else if (tNorm < 0.35) {
+              const k = (tNorm - 0.14) / 0.21;
+              burstScale = 1.4 - k * 0.36;
+              burstAngleDeg += 6 - k * 8;
+            } else if (tNorm < 0.6) {
+              burstScale = 1.04;
+            } else {
+              const k = (tNorm - 0.6) / 0.4;
+              burstScale = 1.04 - k * 0.2;
+              burstAlpha = Math.max(0, 1 - k);
+            }
+
+            ctx.save();
+            ctx.globalAlpha = burstAlpha;
+            ctx.translate(px, py - tNorm * 14);
+            ctx.rotate((burstAngleDeg * Math.PI) / 180);
+            ctx.scale(burstScale, burstScale);
+
+            const spikes = 10;
+            const outerR = isShort ? 48 : isNarrow ? 54 : 64;
+            const innerR = outerR * 0.56;
+            const rotSpin = Math.min(0.45, tNorm * 0.65);
+
+            ctx.save();
+            ctx.rotate(rotSpin);
+            ctx.beginPath();
+            for (let k = 0; k < spikes * 2; k++) {
+              const a = (k * Math.PI) / spikes;
+              const r = k % 2 === 0 ? outerR : innerR;
+              const vx = Math.cos(a) * r;
+              const vy = Math.sin(a) * r * 0.82;
+              if (k === 0) ctx.moveTo(vx, vy);
+              else ctx.lineTo(vx, vy);
+            }
+            ctx.closePath();
+            ctx.fillStyle = '#fbbf24';
+            ctx.fill();
+            ctx.lineWidth = 4;
+            ctx.lineJoin = 'round';
+            ctx.strokeStyle = '#451a03';
+            ctx.stroke();
+
+            ctx.beginPath();
+            for (let k = 0; k < spikes * 2; k++) {
+              const a = (k * Math.PI) / spikes;
+              const r = (k % 2 === 0 ? outerR : innerR) * 0.68;
+              const vx = Math.cos(a) * r;
+              const vy = Math.sin(a) * r * 0.82;
+              if (k === 0) ctx.moveTo(vx, vy);
+              else ctx.lineTo(vx, vy);
+            }
+            ctx.closePath();
+            ctx.fillStyle = '#fef9c3';
+            ctx.fill();
+            ctx.restore();
+
+            const nrText = t.newRecordTitle;
+            let wordFontSize = isShort ? 22 : isNarrow ? 25 : 28;
+            ctx.font = `italic 900 ${wordFontSize}px ${fontStack}`;
+            const maxWordW = outerR * 1.7;
+            const measuredW = ctx.measureText(nrText).width;
+            if (measuredW > maxWordW && measuredW > 0) {
+              wordFontSize = Math.max(14, Math.floor((wordFontSize * maxWordW) / measuredW));
+              ctx.font = `italic 900 ${wordFontSize}px ${fontStack}`;
+            }
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            strokeAndFillText(ctx, nrText, 0, 1, '#ffffff', '#451a03', 5, 3);
+            ctx.restore();
           }
-
-          const bw = Math.min(w - 32, isNarrow ? 300 : 360);
-          const bh = isNarrow ? 58 : 66;
-          const by = (isNarrow ? 94 : 108) + offsetY;
-
-          ctx.save();
-          ctx.globalAlpha = bannerAlpha;
-          ctx.translate(w * 0.5, by + bh * 0.5);
-          ctx.scale(bannerScale, bannerScale);
-
-          ctx.shadowColor = 'rgba(250, 204, 21, 0.95)';
-          ctx.shadowBlur = 16 + Math.sin(now * 0.01) * 8;
-
-          ctx.fillStyle = '#451a03';
-          roundedRectPath(ctx, -bw * 0.5, -bh * 0.5 + 5, bw, bh, 16);
-          ctx.fill();
-
-          const bGrad = ctx.createLinearGradient(-bw * 0.5, 0, bw * 0.5, 0);
-          bGrad.addColorStop(0, '#f59e0b');
-          bGrad.addColorStop(0.5, '#facc15');
-          bGrad.addColorStop(1, '#f97316');
-          ctx.fillStyle = bGrad;
-          roundedRectPath(ctx, -bw * 0.5, -bh * 0.5, bw, bh, 16);
-          ctx.fill();
-
-          ctx.shadowBlur = 0;
-          ctx.strokeStyle = '#451a03';
-          ctx.lineWidth = 4;
-          ctx.stroke();
-
-          drawTrophyIcon(ctx, -bw * 0.5 + 26, 0, 26, '#451a03');
-          drawTrophyIcon(ctx, bw * 0.5 - 26, 0, 26, '#451a03');
-
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.font = `900 ${isNarrow ? 22 : 26}px ${fontStack}`;
-          strokeAndFillText(ctx, t.newRecordTitle, 0, -8, '#ffffff', '#451a03', 4, 2);
-
-          ctx.font = `900 ${isNarrow ? 10 : 11}px ${fontStack}`;
-          ctx.fillStyle = '#451a03';
-          ctx.fillText(t.newRecordSubtitle, 0, 16);
-          ctx.restore();
         }
       }
 
@@ -1366,184 +1388,19 @@ export function CanvasUI({
         !s.isLoading &&
         !s.isLeaderboardOpen
       ) {
-        const topPad = isNarrow ? 16 : 20;
-        const sidePad = isNarrow ? 16 : 20;
-
-        // Subtle atmospheric sunbeam glow at top & warm contrast scrim at bottom
-        const topGlow = ctx.createRadialGradient(
-          w * 0.5,
-          isNarrow ? 110 : 84,
-          10,
-          w * 0.5,
-          isNarrow ? 110 : 84,
-          Math.max(240, w * 0.45),
-        );
-        topGlow.addColorStop(0, 'rgba(254, 240, 138, 0.34)');
-        topGlow.addColorStop(0.55, 'rgba(251, 191, 36, 0.12)');
-        topGlow.addColorStop(1, 'rgba(251, 191, 36, 0)');
-        ctx.fillStyle = topGlow;
-        ctx.fillRect(0, 0, w, h * 0.48);
-
-        const bottomScrim = ctx.createLinearGradient(0, h - 135, 0, h);
-        bottomScrim.addColorStop(0, 'rgba(28, 12, 3, 0)');
-        bottomScrim.addColorStop(1, 'rgba(28, 12, 3, 0.36)');
-        ctx.fillStyle = bottomScrim;
-        ctx.fillRect(0, h - 135, w, 135);
-
-        // Hero Wooden Farm Signboard Plaque
-        const isTightHoriz = w < 740;
-        const maxPlaqueW = isShort
-          ? Math.min(300, Math.max(220, w * 0.44))
-          : isTightHoriz
-            ? w - 40
-            : Math.min(430, w - 270);
-        const plaqueW = Math.max(220, maxPlaqueW);
-        const plaqueH = isShort ? 56 : isNarrow ? 72 : 94;
-        const plaqueX = (w - plaqueW) * 0.5;
-        const emblemR = isShort ? 17 : isNarrow ? 23 : 31;
-        const plaqueY = isShort ? 32 : isNarrow ? 48 : 56;
-
-        // Rotating sunburst behind top emblem
-        const emblemCx = w * 0.5;
-        const emblemCy = plaqueY - (isShort ? 4 : 6);
-        ctx.save();
-        ctx.globalAlpha = 0.28;
-        drawSunburstRays(
-          ctx,
-          emblemCx,
-          emblemCy,
-          emblemR * 2.1,
-          emblemR * 0.8,
-          10,
-          now * 0.00045,
-          '#fef08a',
-        );
-        ctx.restore();
-
-        // Leaf sprouts on left & right signboard shoulders
-        drawLeafAccent(ctx, plaqueX + 12, plaqueY + 8, 20, -2.55, '#22c55e');
-        drawLeafAccent(ctx, plaqueX + 20, plaqueY + 4, 15, -1.95, '#4ade80');
-        drawLeafAccent(ctx, plaqueX + plaqueW - 12, plaqueY + 8, 20, -0.58, '#22c55e');
-        drawLeafAccent(ctx, plaqueX + plaqueW - 20, plaqueY + 4, 15, -1.18, '#4ade80');
-
-        // Signboard drop shadow lip
-        ctx.fillStyle = '#2d1203';
-        roundedRectPath(ctx, plaqueX, plaqueY + 7, plaqueW, plaqueH, 22);
-        ctx.fill();
-
-        // Wooden plank signboard gradient
-        const signGrad = ctx.createLinearGradient(
-          plaqueX,
-          plaqueY,
-          plaqueX,
-          plaqueY + plaqueH,
-        );
-        signGrad.addColorStop(0, '#8b4a1b');
-        signGrad.addColorStop(0.5, '#6b3510');
-        signGrad.addColorStop(1, '#4b2309');
-        ctx.fillStyle = signGrad;
-        roundedRectPath(ctx, plaqueX, plaqueY, plaqueW, plaqueH, 22);
-        ctx.fill();
-
-        // Subtle horizontal plank seam & wood grain lines
-        ctx.save();
-        roundedRectPath(ctx, plaqueX, plaqueY, plaqueW, plaqueH, 22);
-        ctx.clip();
-        ctx.strokeStyle = 'rgba(42, 17, 4, 0.38)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(plaqueX, plaqueY + plaqueH * 0.52);
-        ctx.lineTo(plaqueX + plaqueW, plaqueY + plaqueH * 0.52);
-        ctx.stroke();
-        ctx.fillStyle = 'rgba(254, 240, 138, 0.08)';
-        ctx.fillRect(plaqueX, plaqueY, plaqueW, 12);
-        ctx.restore();
-
-        // Outer gold border & inner highlight
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 3;
-        roundedRectPath(ctx, plaqueX, plaqueY, plaqueW, plaqueH, 22);
-        ctx.stroke();
-        ctx.strokeStyle = 'rgba(254, 240, 138, 0.25)';
-        ctx.lineWidth = 1.5;
-        roundedRectPath(ctx, plaqueX + 5, plaqueY + 5, plaqueW - 10, plaqueH - 10, 17);
-        ctx.stroke();
-
-        // 4 Brass Corner Rivets
-        const rivetInset = isShort ? 12 : 16;
-        const rivetCoords = [
-          [plaqueX + rivetInset, plaqueY + rivetInset],
-          [plaqueX + plaqueW - rivetInset, plaqueY + rivetInset],
-          [plaqueX + rivetInset, plaqueY + plaqueH - rivetInset],
-          [plaqueX + plaqueW - rivetInset, plaqueY + plaqueH - rivetInset],
-        ];
-        for (const [rx, ry] of rivetCoords) {
-          ctx.fillStyle = '#fde047';
-          ctx.beginPath();
-          ctx.arc(rx, ry, 4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#78350f';
-          ctx.lineWidth = 1.2;
-          ctx.stroke();
-        }
-
-        // Top Medallion Badge (Cute Mole + Mini Mallet Crest)
-        ctx.save();
-        ctx.fillStyle = '#2d1203';
-        ctx.beginPath();
-        ctx.arc(emblemCx, emblemCy + 3, emblemR, 0, Math.PI * 2);
-        ctx.fill();
-
-        const badgeGrad = ctx.createLinearGradient(
-          emblemCx,
-          emblemCy - emblemR,
-          emblemCx,
-          emblemCy + emblemR,
-        );
-        badgeGrad.addColorStop(0, '#fef08a');
-        badgeGrad.addColorStop(0.55, '#f59e0b');
-        badgeGrad.addColorStop(1, '#b45309');
-        ctx.fillStyle = badgeGrad;
-        ctx.beginPath();
-        ctx.arc(emblemCx, emblemCy, emblemR, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#fef9c3';
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        ctx.fillStyle = '#3d1e09';
-        ctx.beginPath();
-        ctx.arc(emblemCx, emblemCy, emblemR - 4, 0, Math.PI * 2);
-        ctx.fill();
-
-        drawCartoonMoleEmblem(
-          ctx,
-          emblemCx - emblemR * 0.14,
-          emblemCy + 2,
-          emblemR * 1.38,
-        );
-        drawMalletIcon(
-          ctx,
-          emblemCx + emblemR * 0.42,
-          emblemCy - emblemR * 0.08,
-          emblemR * 0.92,
-          0.42 + Math.sin(now * 0.0045) * 0.12,
-        );
-        ctx.restore();
-
-        // Main Game Title inside the signboard
-        let titleFontSize = isShort ? 24 : isNarrow ? 30 : 42;
+        // Main Game Title (No signboard background)
+        let titleFontSize = isShort ? 30 : isNarrow ? 36 : 48;
         ctx.font = `900 ${titleFontSize}px ${fontStack}`;
-        const maxTitleW = plaqueW - 44;
+        const maxTitleW = w - 40;
         const measuredTitleW = ctx.measureText(t.title).width;
         if (measuredTitleW > maxTitleW && measuredTitleW > 0) {
           titleFontSize = Math.max(
-            18,
+            20,
             Math.floor((titleFontSize * maxTitleW) / measuredTitleW),
           );
           ctx.font = `900 ${titleFontSize}px ${fontStack}`;
         }
-        const titleCenterY = plaqueY + plaqueH * 0.57;
+        const titleCenterY = isShort ? 78 : isNarrow ? 114 : 128;
         const titleGrad = ctx.createLinearGradient(
           0,
           titleCenterY - titleFontSize * 0.5,
@@ -1567,75 +1424,7 @@ export function CanvasUI({
         ctx.fillText(t.title, w * 0.5, titleCenterY);
         ctx.restore();
 
-        // Harvest Green Tagline Ribbon overlapping bottom of signboard
-        ctx.font = `900 ${isCompact ? 10.5 : 12.5}px ${fontStack}`;
-        const tagW = Math.min(plaqueW - 18, ctx.measureText(t.coverTagline).width + (isShort ? 24 : 32));
-        const tagH = isShort ? 20 : isNarrow ? 22 : 26;
-        const tagX = (w - tagW) * 0.5;
-        const tagY = plaqueY + plaqueH - tagH * 0.35;
-
-        ctx.fillStyle = '#0f3d1e';
-        roundedRectPath(ctx, tagX, tagY + 3, tagW, tagH, tagH * 0.5);
-        ctx.fill();
-        const ribGrad = ctx.createLinearGradient(tagX, tagY, tagX + tagW, tagY);
-        ribGrad.addColorStop(0, '#15803d');
-        ribGrad.addColorStop(0.5, '#16a34a');
-        ribGrad.addColorStop(1, '#15803d');
-        ctx.fillStyle = ribGrad;
-        roundedRectPath(ctx, tagX, tagY, tagW, tagH, tagH * 0.5);
-        ctx.fill();
-        ctx.strokeStyle = '#bbf7d0';
-        ctx.lineWidth = 1.8;
-        ctx.stroke();
-
-        ctx.fillStyle = '#fefce8';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(t.coverTagline, w * 0.5, tagY + tagH * 0.5 + 0.5);
-
-        // Best Score Trophy Badge tucked below the ribbon (Only shown when history exists)
-        if (s.hasHistory) {
-          const bestText = t.gameOverBestLabel(s.bestScore);
-          const badgeH = isShort ? 22 : isNarrow ? 26 : 32;
-          const badgeFontSize = isShort ? 11.5 : isNarrow ? 12.5 : 14;
-          ctx.font = `900 ${badgeFontSize}px ${fontStack}`;
-          const bestTextW = ctx.measureText(bestText).width;
-          const iconSize = isShort ? 13 : isNarrow ? 15 : 17;
-          const badgeW = Math.min(w - 40, bestTextW + iconSize + (isShort ? 26 : 36));
-          const badgeX = (w - badgeW) * 0.5;
-          const badgeY = tagY + tagH + (isShort ? 5 : 9);
-
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-          roundedRectPath(ctx, badgeX, badgeY + 3, badgeW, badgeH, badgeH * 0.5);
-          ctx.fill();
-
-          ctx.fillStyle = 'rgba(69, 26, 3, 0.88)';
-          roundedRectPath(ctx, badgeX, badgeY, badgeW, badgeH, badgeH * 0.5);
-          ctx.fill();
-          ctx.strokeStyle = 'rgba(252, 211, 77, 0.9)';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-
-          const contentW = iconSize + 7 + bestTextW;
-          const contentStart = w * 0.5 - contentW * 0.5;
-          drawTrophyIcon(
-            ctx,
-            contentStart + iconSize * 0.5,
-            badgeY + badgeH * 0.5,
-            iconSize,
-            '#fde047',
-          );
-          ctx.fillStyle = '#fef3c7';
-          ctx.textAlign = 'left';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(
-            bestText,
-            contentStart + iconSize + 7,
-            badgeY + badgeH * 0.5 + 0.5,
-          );
-        }
-
-        // Bottom-center Start Game Button with subtle idle pulse & sweep sheen
+        // Bottom-center Start Game Button layout
         const pulse =
           hoveredIdRef.current === 'btn_start' || isRegionPressed('btn_start')
             ? 1
@@ -1645,7 +1434,17 @@ export function CanvasUI({
           : isNarrow
             ? Math.min(264, w - 56)
             : Math.min(316, w - 48);
-        const startH = isShort ? 44 : isNarrow ? 52 : 62;
+        const startH = s.hasHistory
+          ? isShort
+            ? 52
+            : isNarrow
+              ? 60
+              : 72
+          : isShort
+            ? 44
+            : isNarrow
+              ? 52
+              : 62;
         const startX = (w - startW) * 0.5;
         const startY = h - (isShort ? 30 : isNarrow ? 56 : 68) - startH;
 
@@ -1690,33 +1489,26 @@ export function CanvasUI({
         }
 
         const startFontPx = isShort ? 17 : isNarrow ? 20 : 24;
-        const playIconSz = isShort ? 16 : isNarrow ? 19 : 22;
-        ctx.font = `900 ${startFontPx}px ${fontStack}`;
-        const stTextW = ctx.measureText(t.startGame).width;
-        const groupStart = w * 0.5 - (playIconSz + 9 + stTextW) * 0.5;
-        drawPlayIcon(ctx, groupStart + playIconSz * 0.5, startRes.drawY + startH * 0.5, playIconSz, '#451a03');
-        ctx.fillStyle = '#451a03';
-        ctx.textAlign = 'left';
+        ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(t.startGame, groupStart + playIconSz + 9, startRes.drawY + startH * 0.5 + 1);
-        ctx.restore();
-
-        // Subtle cover control hint below Start button
-        if (!isShort) {
-          ctx.font = `700 ${isNarrow ? 12.5 : 13.5}px ${fontStack}`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'top';
-          strokeAndFillText(
-            ctx,
-            t.coverStartHint,
+        if (s.hasHistory) {
+          const bestFontPx = isShort ? 11 : isNarrow ? 12 : 13;
+          ctx.font = `800 ${bestFontPx}px ${fontStack}`;
+          ctx.fillStyle = 'rgba(69, 26, 3, 0.78)';
+          ctx.fillText(
+            t.gameOverBestLabel(s.bestScore),
             w * 0.5,
-            startY + startH + 13,
-            '#fef3c7',
-            'rgba(45, 18, 3, 0.9)',
-            3.5,
-            1.5,
+            startRes.drawY + startH * 0.28,
           );
+          ctx.font = `900 ${startFontPx}px ${fontStack}`;
+          ctx.fillStyle = '#451a03';
+          ctx.fillText(t.startGame, w * 0.5, startRes.drawY + startH * 0.67);
+        } else {
+          ctx.font = `900 ${startFontPx}px ${fontStack}`;
+          ctx.fillStyle = '#451a03';
+          ctx.fillText(t.startGame, w * 0.5, startRes.drawY + startH * 0.5 + 1);
         }
+        ctx.restore();
 
         regions.push({
           id: 'btn_start',

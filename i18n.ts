@@ -172,7 +172,7 @@ export const TRANSLATIONS: Record<Language, TranslationDict> = {
     resumeGame: '继续游戏',
     mainMenu: '返回主页',
     tryAgain: '再试一次',
-    newRecordTitle: '突破新纪录！',
+    newRecordTitle: '新纪录',
     newRecordSubtitle: 'NEW RECORD · 继续连击!',
     gameOverTitle: '挑战结束',
     gameOverNewRecordTitle: '刷新纪录！',

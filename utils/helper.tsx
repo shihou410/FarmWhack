@@ -1236,6 +1236,22 @@ class GameAudio {
     });
   }
 
+  playNewRecordFanfare() {
+    const b = this.begin();
+    if (!b) return;
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+    notes.forEach((freq, i) => {
+      const t = b.now + i * 0.065;
+      this.blip(b, t, { type: 'triangle', freq, dur: 0.22, gain: 0.18 });
+      this.blip(b, t, { type: 'sine', freq: freq * 2, dur: 0.18, gain: 0.08 });
+    });
+    const chordTime = b.now + notes.length * 0.065;
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq) => {
+      this.blip(b, chordTime, { type: 'triangle', freq, dur: 0.55, gain: 0.12 });
+    });
+    this.blip(b, chordTime + 0.06, { type: 'sine', freq: 1567.98, dur: 0.35, gain: 0.1 });
+  }
+
   playLevelUpStinger() {
     const b = this.begin();
     if (!b) return;

@@ -308,7 +308,7 @@ export default function App() {
       newRecordTriggeredRef.current = true;
       setIsNewRecord(true);
       setShowNewRecordPopup(true);
-      gameAudio.playLevelUpStinger();
+      gameAudio.playNewRecordFanfare();
     }
   }, [gameState.score, gameState.status]);
 

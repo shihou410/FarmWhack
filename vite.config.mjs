@@ -11,16 +11,6 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     sourcemap: false,
-    chunkSizeWarningLimit: 1600,
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          react: ['react', 'react-dom'],
-          three: ['three', '@react-three/fiber', '@react-three/drei'],
-          physics: ['@react-three/rapier'],
-          postprocessing: ['@react-three/postprocessing', 'postprocessing'],
-        },
-      },
-    },
+    chunkSizeWarningLimit: 3600,
   },
 });

@@ -1,5 +1,5 @@
-import {Canvas, useFrame, useThree} from '@react-three/fiber';
-import {Bloom, EffectComposer} from '@react-three/postprocessing';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Bloom, EffectComposer } from '@react-three/postprocessing';
 import {
   BallCollider,
   CuboidCollider,
@@ -7,7 +7,7 @@ import {
   type RapierRigidBody,
   RigidBody,
 } from '@react-three/rapier';
-import type {MutableRefObject} from 'react';
+import type { MutableRefObject } from 'react';
 import React, {
   Component,
   Suspense,
@@ -24,10 +24,10 @@ import {
   HOLE_COORDS,
   THEME,
 } from './constants';
-import {type Language, TRANSLATIONS} from './i18n';
-import {InputAction, InputSnapshot, useInput} from './input';
-import {MeadowScenery} from './MeadowEnvironment';
-import {FeedbackPopup, MoleType} from './types';
+import { type Language, TRANSLATIONS } from './i18n';
+import { InputAction, InputSnapshot, useInput } from './input';
+import { MeadowScenery } from './MeadowEnvironment';
+import { FeedbackPopup, MoleType } from './types';
 import {
   createSeededRandom,
   gameAudio,
@@ -35,7 +35,7 @@ import {
   randomRange,
   toVec3,
 } from './utils';
-import {GameState} from './utils/helper';
+import { GameState } from './utils/helper';
 
 // Static Canvas camera/scene objects so React re-renders never reset the camera.
 const INITIAL_CAMERA_PROPS = {
@@ -362,7 +362,7 @@ function buildWoodPlankTexture(repeat = 2): THREE.CanvasTexture {
 // Central 3x3 Whac-A-Mole Board, Moles, Mallet & Effects
 // ============================================================================
 
-function BoardGrassTufts({count = 150}: {count?: number}) {
+function BoardGrassTufts({ count = 150 }: { count?: number }) {
   const tuftRef = useRef<THREE.InstancedMesh>(null);
 
   useEffect(() => {
@@ -585,7 +585,7 @@ function Scene({
   onPrewarmProgress,
   onSceneReady,
 }: SceneProps): React.ReactElement {
-  const {camera, gl, scene, size} = useThree();
+  const { camera, gl, scene, size } = useThree();
   const readyFramesRef = useRef(0);
   const sceneNotifiedRef = useRef(false);
   const langRef = useRef(lang);
@@ -602,7 +602,7 @@ function Scene({
   }, [grassTexture, woodTexture]);
 
   const slotRefs = useRef<MoleSlotRefs[]>(
-    Array.from({length: 9}, () => ({
+    Array.from({ length: 9 }, () => ({
       moleGroup: null,
       moundGroup: null,
       furMat: null,
@@ -623,7 +623,7 @@ function Scene({
   );
 
   const holesRuntime = useRef<HoleRuntime[]>(
-    Array.from({length: 9}, (_, i) => {
+    Array.from({ length: 9 }, (_, i) => {
       const startMode = gameState.status === 'START';
       const showcaseType = START_SHOWCASE_MOLES[i];
       return {
@@ -663,13 +663,13 @@ function Scene({
 
   // Pooled 3D shockwave rings for snappy impact bursts
   const shockwaveMeshRefs = useRef<Array<THREE.Mesh | null>>(
-    Array.from({length: SHOCKWAVE_POOL_SIZE}, () => null),
+    Array.from({ length: SHOCKWAVE_POOL_SIZE }, () => null),
   );
   const shockwaveMatRefs = useRef<Array<THREE.MeshBasicMaterial | null>>(
-    Array.from({length: SHOCKWAVE_POOL_SIZE}, () => null),
+    Array.from({ length: SHOCKWAVE_POOL_SIZE }, () => null),
   );
   const shockwaveSlots = useRef<ShockwaveSlot[]>(
-    Array.from({length: SHOCKWAVE_POOL_SIZE}, () => ({
+    Array.from({ length: SHOCKWAVE_POOL_SIZE }, () => ({
       active: false,
       life: 0,
       maxLife: 0.28,
@@ -679,16 +679,16 @@ function Scene({
   const nextShockwaveIdx = useRef(0);
 
   const helmetBodyRefs = useRef<Array<RapierRigidBody | null>>(
-    Array.from({length: HELMET_POOL_SIZE}, () => null),
+    Array.from({ length: HELMET_POOL_SIZE }, () => null),
   );
   const helmetSlots = useRef<HelmetDebrisSlot[]>(
-    Array.from({length: HELMET_POOL_SIZE}, () => ({active: false, life: 0})),
+    Array.from({ length: HELMET_POOL_SIZE }, () => ({ active: false, life: 0 })),
   );
   const nextHelmetSlot = useRef(0);
 
   const particleMeshRef = useRef<THREE.InstancedMesh>(null);
   const particlePool = useRef<ParticleSlot[]>(
-    Array.from({length: PARTICLE_POOL_SIZE}, () => ({
+    Array.from({ length: PARTICLE_POOL_SIZE }, () => ({
       active: false,
       x: 0,
       y: -50,
@@ -711,7 +711,7 @@ function Scene({
   const carrotBodyMeshRef = useRef<THREE.InstancedMesh>(null);
   const carrotLeafMeshRef = useRef<THREE.InstancedMesh>(null);
   const carrotPool = useRef<FoodParticleSlot[]>(
-    Array.from({length: CARROT_POOL_SIZE}, () => ({
+    Array.from({ length: CARROT_POOL_SIZE }, () => ({
       active: false,
       x: 0,
       y: -50,
@@ -735,7 +735,7 @@ function Scene({
   const greensStemMeshRef = useRef<THREE.InstancedMesh>(null);
   const greensLeafMeshRef = useRef<THREE.InstancedMesh>(null);
   const greensPool = useRef<FoodParticleSlot[]>(
-    Array.from({length: GREENS_POOL_SIZE}, () => ({
+    Array.from({ length: GREENS_POOL_SIZE }, () => ({
       active: false,
       x: 0,
       y: -50,
@@ -759,7 +759,7 @@ function Scene({
   const cornBodyMeshRef = useRef<THREE.InstancedMesh>(null);
   const cornHuskMeshRef = useRef<THREE.InstancedMesh>(null);
   const cornPool = useRef<FoodParticleSlot[]>(
-    Array.from({length: CORN_POOL_SIZE}, () => ({
+    Array.from({ length: CORN_POOL_SIZE }, () => ({
       active: false,
       x: 0,
       y: -50,
@@ -783,7 +783,7 @@ function Scene({
   const pollenMeshRef = useRef<THREE.InstancedMesh>(null);
   const pollenData = useMemo(() => {
     const rng = createSeededRandom(5512);
-    return Array.from({length: POLLEN_COUNT}, () => ({
+    return Array.from({ length: POLLEN_COUNT }, () => ({
       x: (rng() - 0.5) * 16,
       y: 0.8 + rng() * 4.5,
       z: (rng() - 0.5) * 16,
@@ -884,10 +884,10 @@ function Scene({
 
     // 2. Temporarily unhide explosion, shockwave, mallet & mole accessories
     // offscreen/micro-scaled for gl.compile so every GLSL program is cached upfront.
-    const restored: Array<{obj: THREE.Object3D; prevVis: boolean}> = [];
+    const restored: Array<{ obj: THREE.Object3D; prevVis: boolean }> = [];
     const revealTemp = (obj: THREE.Object3D | null) => {
       if (!obj || obj.visible) return;
-      restored.push({obj, prevVis: obj.visible});
+      restored.push({ obj, prevVis: obj.visible });
       obj.visible = true;
     };
 
@@ -1085,8 +1085,8 @@ function Scene({
     helmetSlots.current[idx].life = 2.4;
 
     const dirAngle = Math.random() * Math.PI * 2;
-    body.setTranslation(toVec3({x, y: y + 0.55, z}), true);
-    body.setRotation({x: 0, y: 0, z: 0, w: 1}, true);
+    body.setTranslation(toVec3({ x, y: y + 0.55, z }), true);
+    body.setRotation({ x: 0, y: 0, z: 0, w: 1 }, true);
     body.setLinvel(
       toVec3({
         x: Math.cos(dirAngle) * 3.4,
@@ -1271,9 +1271,9 @@ function Scene({
               0.5 * grav * flightTime * flightTime) /
             flightTime;
 
-          fmBody.setTranslation(toVec3({x: hx, y: 1.05, z: hz}), true);
-          fmBody.setRotation({x: -0.2, y: 0, z: 0, w: 0.98}, true);
-          fmBody.setLinvel(toVec3({x: vx, y: vy, z: vz}), true);
+          fmBody.setTranslation(toVec3({ x: hx, y: 1.05, z: hz }), true);
+          fmBody.setRotation({ x: -0.2, y: 0, z: 0, w: 0.98 }, true);
+          fmBody.setLinvel(toVec3({ x: vx, y: vy, z: vz }), true);
           fmBody.setAngvel(
             toVec3({
               x: -18,
@@ -1374,8 +1374,8 @@ function Scene({
         const easterWord =
           t.popupEasterRandomWords && t.popupEasterRandomWords.length > 0
             ? t.popupEasterRandomWords[
-                Math.floor(Math.random() * t.popupEasterRandomWords.length)
-              ]
+            Math.floor(Math.random() * t.popupEasterRandomWords.length)
+            ]
             : hole.easterHits % 5 === 0
               ? t.popupEasterSuper
               : t.popupEasterImpact;
@@ -1672,7 +1672,7 @@ function Scene({
     h.stunTimer = 0;
   }, []);
 
-  useFrame(({clock}, delta) => {
+  useFrame(({ clock }, delta) => {
     if (!sceneNotifiedRef.current) {
       readyFramesRef.current += 1;
       if (readyFramesRef.current >= 2) {
@@ -1728,9 +1728,9 @@ function Scene({
       }
       const fmBody = flyingMalletBodyRef.current;
       if (fmBody && isBodyAlive(fmBody)) {
-        fmBody.setTranslation({x: 0, y: -25, z: 0}, true);
-        fmBody.setLinvel({x: 0, y: 0, z: 0}, true);
-        fmBody.setAngvel({x: 0, y: 0, z: 0}, true);
+        fmBody.setTranslation({ x: 0, y: -25, z: 0 }, true);
+        fmBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+        fmBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
       }
       if (comboLightRef.current) {
         comboLightRef.current.intensity = 0;
@@ -1742,9 +1742,9 @@ function Scene({
         helmetSlots.current[i].active = false;
         const hBody = helmetBodyRefs.current[i];
         if (hBody && isBodyAlive(hBody)) {
-          hBody.setTranslation({x: i * 2 - 3, y: -20, z: 0}, true);
-          hBody.setLinvel({x: 0, y: 0, z: 0}, true);
-          hBody.setAngvel({x: 0, y: 0, z: 0}, true);
+          hBody.setTranslation({ x: i * 2 - 3, y: -20, z: 0 }, true);
+          hBody.setLinvel({ x: 0, y: 0, z: 0 }, true);
+          hBody.setAngvel({ x: 0, y: 0, z: 0 }, true);
         }
       }
       for (let i = 0; i < PARTICLE_POOL_SIZE; i++) {
@@ -1939,11 +1939,11 @@ function Scene({
         if (curStatus === 'PLAYING') {
           onToggleMenu();
         } else if (curStatus === 'START') {
-          exitChat({}).catch(() => {});
+          exitChat({}).catch(() => { });
         } else if (
           ['GAME_OVER', 'VICTORY', 'LEVEL_COMPLETE'].includes(curStatus)
         ) {
-          setGameState((prev) => ({...prev, status: 'START'}));
+          setGameState((prev) => ({ ...prev, status: 'START' }));
         }
       }
       prevActionsRef.current.cancel = cancelDown;
@@ -2305,7 +2305,7 @@ function Scene({
             if (comboRatioRef) {
               comboRatioRef.current = 0;
             }
-            setGameState((prev) => (prev.combo ? {...prev, combo: 0} : prev));
+            setGameState((prev) => (prev.combo ? { ...prev, combo: 0 } : prev));
           }
         } else if (comboRatioRef && comboRatioRef.current !== 0) {
           comboRatioRef.current = 0;
@@ -2509,16 +2509,16 @@ function Scene({
     const mHead = malletHeadRef.current;
     const isPressing = Boolean(
       inputRef.current?.pointer.down ||
-        actions?.confirm ||
-        actions?.hole0 ||
-        actions?.hole1 ||
-        actions?.hole2 ||
-        actions?.hole3 ||
-        actions?.hole4 ||
-        actions?.hole5 ||
-        actions?.hole6 ||
-        actions?.hole7 ||
-        actions?.hole8,
+      actions?.confirm ||
+      actions?.hole0 ||
+      actions?.hole1 ||
+      actions?.hole2 ||
+      actions?.hole3 ||
+      actions?.hole4 ||
+      actions?.hole5 ||
+      actions?.hole6 ||
+      actions?.hole7 ||
+      actions?.hole8,
     );
 
     if (mGroup && mHead) {
@@ -2596,9 +2596,9 @@ function Scene({
         slot.active = false;
         const body = helmetBodyRefs.current[i];
         if (body && isBodyAlive(body)) {
-          body.setTranslation({x: i * 2 - 3, y: -20, z: 0}, true);
-          body.setLinvel({x: 0, y: 0, z: 0}, true);
-          body.setAngvel({x: 0, y: 0, z: 0}, true);
+          body.setTranslation({ x: i * 2 - 3, y: -20, z: 0 }, true);
+          body.setLinvel({ x: 0, y: 0, z: 0 }, true);
+          body.setAngvel({ x: 0, y: 0, z: 0 }, true);
         }
       }
     }
@@ -2776,373 +2776,373 @@ function Scene({
         />
 
         {HOLE_COORDS.map(([hx, hz], idx) => (
-        <group key={`hole-${idx}`} position={[hx, 0, hz]}>
-          <mesh position={[0, 0.43, 0]} receiveShadow>
-            <cylinderGeometry args={[0.62, 0.56, 0.08, 20]} />
-            <meshStandardMaterial color="#1c1008" roughness={0.98} />
-          </mesh>
-
-          <group
-            ref={(el) => {
-              slotRefs.current[idx].moundGroup = el;
-            }}>
-            <mesh
-              position={[0, 0.47, 0]}
-              rotation={[Math.PI / 2, 0, 0]}
-              castShadow
-              receiveShadow>
-              <torusGeometry args={[0.66, 0.14, 10, 22]} />
-              <meshStandardMaterial color={THEME.soilRim} roughness={0.92} />
-            </mesh>
-            <mesh position={[0, 0.45, 0]} receiveShadow>
-              <cylinderGeometry args={[0.78, 0.9, 0.1, 20]} />
-              <meshStandardMaterial color={THEME.soilDark} roughness={0.95} />
-            </mesh>
-            {/* Sculpted dirt clods around burrow */}
-            {[0, 1, 2, 3, 4].map((c) => {
-              const ca = (c / 5) * Math.PI * 2 + idx * 0.7;
-              return (
-                <mesh
-                  key={`clod-${c}`}
-                  position={[Math.cos(ca) * 0.76, 0.47, Math.sin(ca) * 0.76]}
-                  scale={[1.1, 0.75, 1.0]}
-                  castShadow>
-                  <dodecahedronGeometry args={[0.09, 0]} />
-                  <meshStandardMaterial color={THEME.soilRim} roughness={0.94} />
-                </mesh>
-              );
-            })}
-          </group>
-
-          <mesh
-            ref={(el) => {
-              slotRefs.current[idx].telegraphRingMesh = el;
-            }}
-            position={[0, 0.5, 0]}
-            rotation={[-Math.PI / 2, 0, 0]}
-            visible={false}>
-            <ringGeometry args={[0.78, 0.92, 24]} />
-            <meshBasicMaterial color="#fde047" transparent opacity={0.75} side={THREE.DoubleSide} />
-          </mesh>
-
-          <mesh position={[0, 0.51, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[0.76, 0.95, 24]} />
-            <meshBasicMaterial
-              ref={(el) => {
-                slotRefs.current[idx].bombRingMat = el;
-              }}
-              color="#ff4500"
-              transparent
-              opacity={0}
-              side={THREE.DoubleSide}
-            />
-          </mesh>
-
-          {/* Easter Egg Mole Festive Ring */}
-          <mesh position={[0, 0.515, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[0.76, 0.96, 28]} />
-            <meshBasicMaterial
-              ref={(el) => {
-                slotRefs.current[idx].easterRingMat = el;
-              }}
-              color="#f472b6"
-              transparent
-              opacity={0}
-              side={THREE.DoubleSide}
-            />
-          </mesh>
-
-          {/* Procedural Mole Character (Faces +Z toward player) */}
-          <group
-            ref={(el) => {
-              slotRefs.current[idx].moleGroup = el;
-            }}
-            position={[0, -0.95, 0]}
-            visible={false}
-            onPointerDown={(e) => {
-              const phase = holesRuntime.current[idx].phase;
-              if (phase === 'RISING' || phase === 'UP' || phase === 'FALLING') {
-                e.stopPropagation();
-                triggerWhack(idx);
-              }
-            }}
-            onPointerEnter={(e) => {
-              const phase = holesRuntime.current[idx].phase;
-              if (phase === 'RISING' || phase === 'UP' || phase === 'FALLING') {
-                e.stopPropagation();
-                setHoverHole(idx);
-              }
-            }}>
-            <mesh position={[0, 0.36, 0]} castShadow receiveShadow>
-              <capsuleGeometry args={[0.38, 0.38, 8, 16]} />
-              <meshStandardMaterial
-                ref={(el) => {
-                  slotRefs.current[idx].furMat = el;
-                }}
-                color="#8b5a2b"
-                roughness={0.85}
-              />
-            </mesh>
-
-            <mesh position={[0, 0.25, 0.25]} scale={[0.85, 0.95, 0.55]}>
-              <sphereGeometry args={[0.28, 12, 12]} />
-              <meshStandardMaterial
-                ref={(el) => {
-                  slotRefs.current[idx].bellyMat = el;
-                }}
-                color="#f5deb3"
-                roughness={0.9}
-              />
-            </mesh>
-
-            <mesh position={[0, 0.48, 0.36]} scale={[1.15, 0.85, 0.85]} castShadow>
-              <sphereGeometry args={[0.14, 12, 12]} />
-              <meshStandardMaterial color="#f5cba7" roughness={0.8} />
-            </mesh>
-            <mesh position={[0, 0.52, 0.48]}>
-              <sphereGeometry args={[0.065, 10, 10]} />
-              <meshStandardMaterial color="#fb7185" roughness={0.4} />
-            </mesh>
-            <mesh position={[-0.035, 0.4, 0.46]}>
-              <boxGeometry args={[0.055, 0.065, 0.03]} />
-              <meshStandardMaterial color="#ffffff" roughness={0.3} />
-            </mesh>
-            <mesh position={[0.035, 0.4, 0.46]}>
-              <boxGeometry args={[0.055, 0.065, 0.03]} />
-              <meshStandardMaterial color="#ffffff" roughness={0.3} />
-            </mesh>
-
-            <mesh position={[-0.14, 0.62, 0.33]}>
-              <sphereGeometry args={[0.055, 10, 10]} />
-              <meshStandardMaterial color="#111827" roughness={0.2} />
-            </mesh>
-            <mesh position={[0.14, 0.62, 0.33]}>
-              <sphereGeometry args={[0.055, 10, 10]} />
-              <meshStandardMaterial color="#111827" roughness={0.2} />
-            </mesh>
-            <mesh position={[-0.125, 0.64, 0.375]}>
-              <sphereGeometry args={[0.018, 6, 6]} />
-              <meshBasicMaterial color="#ffffff" />
-            </mesh>
-            <mesh position={[0.155, 0.64, 0.375]}>
-              <sphereGeometry args={[0.018, 6, 6]} />
-              <meshBasicMaterial color="#ffffff" />
-            </mesh>
-
-            <mesh position={[-0.24, 0.52, 0.28]}>
-              <sphereGeometry args={[0.055, 8, 8]} />
-              <meshStandardMaterial color="#f472b6" roughness={0.7} />
-            </mesh>
-            <mesh position={[0.24, 0.52, 0.28]}>
-              <sphereGeometry args={[0.055, 8, 8]} />
-              <meshStandardMaterial color="#f472b6" roughness={0.7} />
-            </mesh>
-
-            <mesh position={[-0.28, 0.16, 0.3]} castShadow>
-              <sphereGeometry args={[0.1, 8, 8]} />
-              <meshStandardMaterial color="#e6b89c" roughness={0.8} />
-            </mesh>
-            <mesh position={[0.28, 0.16, 0.3]} castShadow>
-              <sphereGeometry args={[0.1, 8, 8]} />
-              <meshStandardMaterial color="#e6b89c" roughness={0.8} />
+          <group key={`hole-${idx}`} position={[hx, 0, hz]}>
+            <mesh position={[0, 0.43, 0]} receiveShadow>
+              <cylinderGeometry args={[0.62, 0.56, 0.08, 20]} />
+              <meshStandardMaterial color="#1c1008" roughness={0.98} />
             </mesh>
 
             <group
               ref={(el) => {
-                slotRefs.current[idx].angryBrowsGroup = el;
-              }}
-              visible={false}>
-              <mesh position={[-0.14, 0.7, 0.35]} rotation={[0, 0, -0.35]}>
-                <boxGeometry args={[0.14, 0.035, 0.04]} />
-                <meshStandardMaterial color="#ef4444" emissive="#dc2626" emissiveIntensity={1.1} />
+                slotRefs.current[idx].moundGroup = el;
+              }}>
+              <mesh
+                position={[0, 0.47, 0]}
+                rotation={[Math.PI / 2, 0, 0]}
+                castShadow
+                receiveShadow>
+                <torusGeometry args={[0.66, 0.14, 10, 22]} />
+                <meshStandardMaterial color={THEME.soilRim} roughness={0.92} />
               </mesh>
-              <mesh position={[0.14, 0.7, 0.35]} rotation={[0, 0, 0.35]}>
-                <boxGeometry args={[0.14, 0.035, 0.04]} />
-                <meshStandardMaterial color="#ef4444" emissive="#dc2626" emissiveIntensity={1.1} />
+              <mesh position={[0, 0.45, 0]} receiveShadow>
+                <cylinderGeometry args={[0.78, 0.9, 0.1, 20]} />
+                <meshStandardMaterial color={THEME.soilDark} roughness={0.95} />
               </mesh>
-            </group>
-
-            <group
-              ref={(el) => {
-                slotRefs.current[idx].crownGroup = el;
-              }}
-              position={[0, 0.86, 0]}
-              visible={false}>
-              <mesh castShadow>
-                <cylinderGeometry args={[0.2, 0.17, 0.12, 8]} />
-                <meshStandardMaterial
-                  color="#fde047"
-                  emissive="#f59e0b"
-                  emissiveIntensity={0.8}
-                  metalness={0.75}
-                  roughness={0.2}
-                />
-              </mesh>
-              {[0, 1, 2, 3].map((p) => {
-                const a = (p / 4) * Math.PI * 2;
+              {/* Sculpted dirt clods around burrow */}
+              {[0, 1, 2, 3, 4].map((c) => {
+                const ca = (c / 5) * Math.PI * 2 + idx * 0.7;
                 return (
                   <mesh
-                    key={`spike-${p}`}
-                    position={[Math.cos(a) * 0.16, 0.11, Math.sin(a) * 0.16]}>
-                    <coneGeometry args={[0.055, 0.14, 4]} />
-                    <meshStandardMaterial color="#fef08a" emissive="#fbbf24" emissiveIntensity={0.9} />
+                    key={`clod-${c}`}
+                    position={[Math.cos(ca) * 0.76, 0.47, Math.sin(ca) * 0.76]}
+                    scale={[1.1, 0.75, 1.0]}
+                    castShadow>
+                    <dodecahedronGeometry args={[0.09, 0]} />
+                    <meshStandardMaterial color={THEME.soilRim} roughness={0.94} />
                   </mesh>
                 );
               })}
-              <mesh position={[0, 0.02, 0.18]}>
-                <octahedronGeometry args={[0.055, 0]} />
-                <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={1.4} />
-              </mesh>
             </group>
 
-            <group
+            <mesh
               ref={(el) => {
-                slotRefs.current[idx].helmetGroup = el;
+                slotRefs.current[idx].telegraphRingMesh = el;
               }}
-              position={[0, 0.72, 0]}
+              position={[0, 0.5, 0]}
+              rotation={[-Math.PI / 2, 0, 0]}
               visible={false}>
-              <mesh castShadow>
-                <sphereGeometry args={[0.42, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56]} />
-                <meshStandardMaterial color="#cbd5e1" metalness={0.78} roughness={0.25} />
-              </mesh>
-              <mesh position={[0, 0.02, 0.03]} rotation={[Math.PI / 2, 0, 0]}>
-                <torusGeometry args={[0.41, 0.045, 8, 20]} />
-                <meshStandardMaterial color="#64748b" metalness={0.7} roughness={0.35} />
-              </mesh>
-              <mesh position={[0, 0.25, 0.31]}>
-                <boxGeometry args={[0.14, 0.08, 0.06]} />
-                <meshStandardMaterial color="#fbbf24" metalness={0.6} roughness={0.3} />
-              </mesh>
-            </group>
+              <ringGeometry args={[0.78, 0.92, 24]} />
+              <meshBasicMaterial color="#fde047" transparent opacity={0.75} side={THREE.DoubleSide} />
+            </mesh>
 
+            <mesh position={[0, 0.51, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[0.76, 0.95, 24]} />
+              <meshBasicMaterial
+                ref={(el) => {
+                  slotRefs.current[idx].bombRingMat = el;
+                }}
+                color="#ff4500"
+                transparent
+                opacity={0}
+                side={THREE.DoubleSide}
+              />
+            </mesh>
+
+            {/* Easter Egg Mole Festive Ring */}
+            <mesh position={[0, 0.515, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+              <ringGeometry args={[0.76, 0.96, 28]} />
+              <meshBasicMaterial
+                ref={(el) => {
+                  slotRefs.current[idx].easterRingMat = el;
+                }}
+                color="#f472b6"
+                transparent
+                opacity={0}
+                side={THREE.DoubleSide}
+              />
+            </mesh>
+
+            {/* Procedural Mole Character (Faces +Z toward player) */}
             <group
               ref={(el) => {
-                slotRefs.current[idx].bombGroup = el;
+                slotRefs.current[idx].moleGroup = el;
               }}
-              position={[0, 0.94, 0]}
-              visible={false}>
-              <mesh castShadow>
-                <sphereGeometry args={[0.3, 14, 14]} />
+              position={[0, -0.95, 0]}
+              visible={false}
+              onPointerDown={(e) => {
+                const phase = holesRuntime.current[idx].phase;
+                if (phase === 'RISING' || phase === 'UP' || phase === 'FALLING') {
+                  e.stopPropagation();
+                  triggerWhack(idx);
+                }
+              }}
+              onPointerEnter={(e) => {
+                const phase = holesRuntime.current[idx].phase;
+                if (phase === 'RISING' || phase === 'UP' || phase === 'FALLING') {
+                  e.stopPropagation();
+                  setHoverHole(idx);
+                }
+              }}>
+              <mesh position={[0, 0.36, 0]} castShadow receiveShadow>
+                <capsuleGeometry args={[0.38, 0.38, 8, 16]} />
                 <meshStandardMaterial
                   ref={(el) => {
-                    slotRefs.current[idx].bombSphereMat = el;
+                    slotRefs.current[idx].furMat = el;
                   }}
-                  color="#18181b"
-                  emissive="#ff4500"
-                  emissiveIntensity={1.2}
-                  roughness={0.35}
+                  color="#8b5a2b"
+                  roughness={0.85}
                 />
               </mesh>
-              <mesh rotation={[Math.PI / 2, 0, 0]}>
-                <torusGeometry args={[0.3, 0.04, 8, 20]} />
-                <meshStandardMaterial color="#ff5500" emissive="#ff3300" emissiveIntensity={2.0} />
-              </mesh>
-              <mesh position={[0, 0.3, 0]}>
-                <cylinderGeometry args={[0.07, 0.09, 0.08, 8]} />
-                <meshStandardMaterial color="#94a3b8" metalness={0.7} roughness={0.3} />
-              </mesh>
-              <mesh position={[0.04, 0.39, 0]} rotation={[0, 0, -0.35]}>
-                <cylinderGeometry args={[0.02, 0.02, 0.15, 6]} />
-                <meshStandardMaterial color="#d4d4d8" />
-              </mesh>
-              <mesh
-                ref={(el) => {
-                  slotRefs.current[idx].sparkMesh = el;
-                }}
-                position={[0.08, 0.47, 0]}>
-                <dodecahedronGeometry args={[0.08, 0]} />
-                <meshStandardMaterial color="#fef08a" emissive="#ff7700" emissiveIntensity={2.6} />
-              </mesh>
-            </group>
 
-            {/* Easter Egg Mole: Bunny Ears + Painted Festive Egg */}
-            <group
-              ref={(el) => {
-                slotRefs.current[idx].easterGroup = el;
-              }}
-              position={[0, 0.78, 0]}
-              visible={false}>
-              {/* Left & Right Bunny Ears */}
-              <group position={[-0.22, 0.16, -0.02]} rotation={[0, 0, 0.22]}>
-                <mesh castShadow>
-                  <capsuleGeometry args={[0.075, 0.28, 6, 10]} />
-                  <meshStandardMaterial color="#fbcfe8" roughness={0.6} />
+              <mesh position={[0, 0.25, 0.25]} scale={[0.85, 0.95, 0.55]}>
+                <sphereGeometry args={[0.28, 12, 12]} />
+                <meshStandardMaterial
+                  ref={(el) => {
+                    slotRefs.current[idx].bellyMat = el;
+                  }}
+                  color="#f5deb3"
+                  roughness={0.9}
+                />
+              </mesh>
+
+              <mesh position={[0, 0.48, 0.36]} scale={[1.15, 0.85, 0.85]} castShadow>
+                <sphereGeometry args={[0.14, 12, 12]} />
+                <meshStandardMaterial color="#f5cba7" roughness={0.8} />
+              </mesh>
+              <mesh position={[0, 0.52, 0.48]}>
+                <sphereGeometry args={[0.065, 10, 10]} />
+                <meshStandardMaterial color="#fb7185" roughness={0.4} />
+              </mesh>
+              <mesh position={[-0.035, 0.4, 0.46]}>
+                <boxGeometry args={[0.055, 0.065, 0.03]} />
+                <meshStandardMaterial color="#ffffff" roughness={0.3} />
+              </mesh>
+              <mesh position={[0.035, 0.4, 0.46]}>
+                <boxGeometry args={[0.055, 0.065, 0.03]} />
+                <meshStandardMaterial color="#ffffff" roughness={0.3} />
+              </mesh>
+
+              <mesh position={[-0.14, 0.62, 0.33]}>
+                <sphereGeometry args={[0.055, 10, 10]} />
+                <meshStandardMaterial color="#111827" roughness={0.2} />
+              </mesh>
+              <mesh position={[0.14, 0.62, 0.33]}>
+                <sphereGeometry args={[0.055, 10, 10]} />
+                <meshStandardMaterial color="#111827" roughness={0.2} />
+              </mesh>
+              <mesh position={[-0.125, 0.64, 0.375]}>
+                <sphereGeometry args={[0.018, 6, 6]} />
+                <meshBasicMaterial color="#ffffff" />
+              </mesh>
+              <mesh position={[0.155, 0.64, 0.375]}>
+                <sphereGeometry args={[0.018, 6, 6]} />
+                <meshBasicMaterial color="#ffffff" />
+              </mesh>
+
+              <mesh position={[-0.24, 0.52, 0.28]}>
+                <sphereGeometry args={[0.055, 8, 8]} />
+                <meshStandardMaterial color="#f472b6" roughness={0.7} />
+              </mesh>
+              <mesh position={[0.24, 0.52, 0.28]}>
+                <sphereGeometry args={[0.055, 8, 8]} />
+                <meshStandardMaterial color="#f472b6" roughness={0.7} />
+              </mesh>
+
+              <mesh position={[-0.28, 0.16, 0.3]} castShadow>
+                <sphereGeometry args={[0.1, 8, 8]} />
+                <meshStandardMaterial color="#e6b89c" roughness={0.8} />
+              </mesh>
+              <mesh position={[0.28, 0.16, 0.3]} castShadow>
+                <sphereGeometry args={[0.1, 8, 8]} />
+                <meshStandardMaterial color="#e6b89c" roughness={0.8} />
+              </mesh>
+
+              <group
+                ref={(el) => {
+                  slotRefs.current[idx].angryBrowsGroup = el;
+                }}
+                visible={false}>
+                <mesh position={[-0.14, 0.7, 0.35]} rotation={[0, 0, -0.35]}>
+                  <boxGeometry args={[0.14, 0.035, 0.04]} />
+                  <meshStandardMaterial color="#ef4444" emissive="#dc2626" emissiveIntensity={1.1} />
                 </mesh>
-                <mesh position={[0, 0, 0.05]} scale={[0.55, 0.8, 0.5]}>
-                  <capsuleGeometry args={[0.07, 0.24, 4, 8]} />
-                  <meshStandardMaterial color="#f472b6" roughness={0.5} />
+                <mesh position={[0.14, 0.7, 0.35]} rotation={[0, 0, 0.35]}>
+                  <boxGeometry args={[0.14, 0.035, 0.04]} />
+                  <meshStandardMaterial color="#ef4444" emissive="#dc2626" emissiveIntensity={1.1} />
                 </mesh>
               </group>
-              <group position={[0.22, 0.16, -0.02]} rotation={[0, 0, -0.22]}>
+
+              <group
+                ref={(el) => {
+                  slotRefs.current[idx].crownGroup = el;
+                }}
+                position={[0, 0.86, 0]}
+                visible={false}>
                 <mesh castShadow>
-                  <capsuleGeometry args={[0.075, 0.28, 6, 10]} />
-                  <meshStandardMaterial color="#fbcfe8" roughness={0.6} />
-                </mesh>
-                <mesh position={[0, 0, 0.05]} scale={[0.55, 0.8, 0.5]}>
-                  <capsuleGeometry args={[0.07, 0.24, 4, 8]} />
-                  <meshStandardMaterial color="#f472b6" roughness={0.5} />
-                </mesh>
-              </group>
-              {/* Painted Colorful Easter Egg on Top */}
-              <group position={[0, 0.18, 0.04]}>
-                <mesh scale={[0.92, 1.25, 0.92]} castShadow>
-                  <sphereGeometry args={[0.2, 14, 14]} />
+                  <cylinderGeometry args={[0.2, 0.17, 0.12, 8]} />
                   <meshStandardMaterial
-                    ref={(el) => {
-                      slotRefs.current[idx].easterEggMat = el;
-                    }}
-                    color="#38bdf8"
-                    emissive="#a855f7"
+                    color="#fde047"
+                    emissive="#f59e0b"
                     emissiveIntensity={0.8}
-                    roughness={0.25}
-                    metalness={0.35}
+                    metalness={0.75}
+                    roughness={0.2}
                   />
                 </mesh>
-                <mesh position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]}>
-                  <torusGeometry args={[0.185, 0.028, 8, 18]} />
-                  <meshStandardMaterial color="#fde047" emissive="#fbbf24" emissiveIntensity={1.1} />
+                {[0, 1, 2, 3].map((p) => {
+                  const a = (p / 4) * Math.PI * 2;
+                  return (
+                    <mesh
+                      key={`spike-${p}`}
+                      position={[Math.cos(a) * 0.16, 0.11, Math.sin(a) * 0.16]}>
+                      <coneGeometry args={[0.055, 0.14, 4]} />
+                      <meshStandardMaterial color="#fef08a" emissive="#fbbf24" emissiveIntensity={0.9} />
+                    </mesh>
+                  );
+                })}
+                <mesh position={[0, 0.02, 0.18]}>
+                  <octahedronGeometry args={[0.055, 0]} />
+                  <meshStandardMaterial color="#ef4444" emissive="#ef4444" emissiveIntensity={1.4} />
                 </mesh>
-                <mesh position={[0, -0.09, 0]} rotation={[Math.PI / 2, 0, 0]}>
-                  <torusGeometry args={[0.155, 0.024, 8, 18]} />
-                  <meshStandardMaterial color="#f472b6" emissive="#ec4899" emissiveIntensity={1.0} />
+              </group>
+
+              <group
+                ref={(el) => {
+                  slotRefs.current[idx].helmetGroup = el;
+                }}
+                position={[0, 0.72, 0]}
+                visible={false}>
+                <mesh castShadow>
+                  <sphereGeometry args={[0.42, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.56]} />
+                  <meshStandardMaterial color="#cbd5e1" metalness={0.78} roughness={0.25} />
                 </mesh>
+                <mesh position={[0, 0.02, 0.03]} rotation={[Math.PI / 2, 0, 0]}>
+                  <torusGeometry args={[0.41, 0.045, 8, 20]} />
+                  <meshStandardMaterial color="#64748b" metalness={0.7} roughness={0.35} />
+                </mesh>
+                <mesh position={[0, 0.25, 0.31]}>
+                  <boxGeometry args={[0.14, 0.08, 0.06]} />
+                  <meshStandardMaterial color="#fbbf24" metalness={0.6} roughness={0.3} />
+                </mesh>
+              </group>
+
+              <group
+                ref={(el) => {
+                  slotRefs.current[idx].bombGroup = el;
+                }}
+                position={[0, 0.94, 0]}
+                visible={false}>
+                <mesh castShadow>
+                  <sphereGeometry args={[0.3, 14, 14]} />
+                  <meshStandardMaterial
+                    ref={(el) => {
+                      slotRefs.current[idx].bombSphereMat = el;
+                    }}
+                    color="#18181b"
+                    emissive="#ff4500"
+                    emissiveIntensity={1.2}
+                    roughness={0.35}
+                  />
+                </mesh>
+                <mesh rotation={[Math.PI / 2, 0, 0]}>
+                  <torusGeometry args={[0.3, 0.04, 8, 20]} />
+                  <meshStandardMaterial color="#ff5500" emissive="#ff3300" emissiveIntensity={2.0} />
+                </mesh>
+                <mesh position={[0, 0.3, 0]}>
+                  <cylinderGeometry args={[0.07, 0.09, 0.08, 8]} />
+                  <meshStandardMaterial color="#94a3b8" metalness={0.7} roughness={0.3} />
+                </mesh>
+                <mesh position={[0.04, 0.39, 0]} rotation={[0, 0, -0.35]}>
+                  <cylinderGeometry args={[0.02, 0.02, 0.15, 6]} />
+                  <meshStandardMaterial color="#d4d4d8" />
+                </mesh>
+                <mesh
+                  ref={(el) => {
+                    slotRefs.current[idx].sparkMesh = el;
+                  }}
+                  position={[0.08, 0.47, 0]}>
+                  <dodecahedronGeometry args={[0.08, 0]} />
+                  <meshStandardMaterial color="#fef08a" emissive="#ff7700" emissiveIntensity={2.6} />
+                </mesh>
+              </group>
+
+              {/* Easter Egg Mole: Bunny Ears + Painted Festive Egg */}
+              <group
+                ref={(el) => {
+                  slotRefs.current[idx].easterGroup = el;
+                }}
+                position={[0, 0.78, 0]}
+                visible={false}>
+                {/* Left & Right Bunny Ears */}
+                <group position={[-0.22, 0.16, -0.02]} rotation={[0, 0, 0.22]}>
+                  <mesh castShadow>
+                    <capsuleGeometry args={[0.075, 0.28, 6, 10]} />
+                    <meshStandardMaterial color="#fbcfe8" roughness={0.6} />
+                  </mesh>
+                  <mesh position={[0, 0, 0.05]} scale={[0.55, 0.8, 0.5]}>
+                    <capsuleGeometry args={[0.07, 0.24, 4, 8]} />
+                    <meshStandardMaterial color="#f472b6" roughness={0.5} />
+                  </mesh>
+                </group>
+                <group position={[0.22, 0.16, -0.02]} rotation={[0, 0, -0.22]}>
+                  <mesh castShadow>
+                    <capsuleGeometry args={[0.075, 0.28, 6, 10]} />
+                    <meshStandardMaterial color="#fbcfe8" roughness={0.6} />
+                  </mesh>
+                  <mesh position={[0, 0, 0.05]} scale={[0.55, 0.8, 0.5]}>
+                    <capsuleGeometry args={[0.07, 0.24, 4, 8]} />
+                    <meshStandardMaterial color="#f472b6" roughness={0.5} />
+                  </mesh>
+                </group>
+                {/* Painted Colorful Easter Egg on Top */}
+                <group position={[0, 0.18, 0.04]}>
+                  <mesh scale={[0.92, 1.25, 0.92]} castShadow>
+                    <sphereGeometry args={[0.2, 14, 14]} />
+                    <meshStandardMaterial
+                      ref={(el) => {
+                        slotRefs.current[idx].easterEggMat = el;
+                      }}
+                      color="#38bdf8"
+                      emissive="#a855f7"
+                      emissiveIntensity={0.8}
+                      roughness={0.25}
+                      metalness={0.35}
+                    />
+                  </mesh>
+                  <mesh position={[0, 0.02, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                    <torusGeometry args={[0.185, 0.028, 8, 18]} />
+                    <meshStandardMaterial color="#fde047" emissive="#fbbf24" emissiveIntensity={1.1} />
+                  </mesh>
+                  <mesh position={[0, -0.09, 0]} rotation={[Math.PI / 2, 0, 0]}>
+                    <torusGeometry args={[0.155, 0.024, 8, 18]} />
+                    <meshStandardMaterial color="#f472b6" emissive="#ec4899" emissiveIntensity={1.0} />
+                  </mesh>
+                </group>
+              </group>
+
+              <group
+                ref={(el) => {
+                  slotRefs.current[idx].dizzyStarsGroup = el;
+                }}
+                position={[0, 1.05, 0]}
+                visible={false}>
+                {[0, 1, 2].map((s) => {
+                  const a = (s / 3) * Math.PI * 2;
+                  return (
+                    <mesh key={`star-${s}`} position={[Math.cos(a) * 0.32, 0, Math.sin(a) * 0.32]}>
+                      <octahedronGeometry args={[0.075, 0]} />
+                      <meshStandardMaterial color="#fef08a" emissive="#fbbf24" emissiveIntensity={1.5} />
+                    </mesh>
+                  );
+                })}
               </group>
             </group>
 
-            <group
-              ref={(el) => {
-                slotRefs.current[idx].dizzyStarsGroup = el;
+            {/* Grounded burrow disc hitbox (flush with the dirt mound, never floating high) */}
+            <mesh
+              position={[0, 0.48, 0]}
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                triggerWhack(idx);
               }}
-              position={[0, 1.05, 0]}
-              visible={false}>
-              {[0, 1, 2].map((s) => {
-                const a = (s / 3) * Math.PI * 2;
-                return (
-                  <mesh key={`star-${s}`} position={[Math.cos(a) * 0.32, 0, Math.sin(a) * 0.32]}>
-                    <octahedronGeometry args={[0.075, 0]} />
-                    <meshStandardMaterial color="#fef08a" emissive="#fbbf24" emissiveIntensity={1.5} />
-                  </mesh>
-                );
-              })}
-            </group>
+              onPointerEnter={(e) => {
+                e.stopPropagation();
+                setHoverHole(idx);
+              }}>
+              <cylinderGeometry args={[0.84, 0.88, 0.16, 16]} />
+              <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+            </mesh>
           </group>
-
-          {/* Grounded burrow disc hitbox (flush with the dirt mound, never floating high) */}
-          <mesh
-            position={[0, 0.48, 0]}
-            onPointerDown={(e) => {
-              e.stopPropagation();
-              triggerWhack(idx);
-            }}
-            onPointerEnter={(e) => {
-              e.stopPropagation();
-              setHoverHole(idx);
-            }}>
-            <cylinderGeometry args={[0.84, 0.88, 0.16, 16]} />
-            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
-          </mesh>
-        </group>
-      ))}
+        ))}
       </group>
 
       {/* Keep explosion PointLight always visible at intensity=0 outside explosionGroup
@@ -3186,7 +3186,7 @@ function Scene({
       </group>
 
       {/* Pooled 3D Expanding Impact Shockwave Rings */}
-      {Array.from({length: SHOCKWAVE_POOL_SIZE}, (_, idx) => (
+      {Array.from({ length: SHOCKWAVE_POOL_SIZE }, (_, idx) => (
         <mesh
           key={`shockwave-${idx}`}
           ref={(el) => {
@@ -3226,7 +3226,7 @@ function Scene({
         </group>
       </RigidBody>
 
-      {Array.from({length: HELMET_POOL_SIZE}, (_, idx) => (
+      {Array.from({ length: HELMET_POOL_SIZE }, (_, idx) => (
         <RigidBody
           key={`helmet-debris-${idx}`}
           ref={(el) => {
@@ -3319,10 +3319,10 @@ function Scene({
   );
 }
 
-function CameraSetup({status}: {status: GameState['status']}): null {
-  const {camera, size} = useThree();
+function CameraSetup({ status }: { status: GameState['status'] }): null {
+  const { camera, size } = useThree();
   const initializedRef = useRef(false);
-  const prevSizeRef = useRef({w: size.width, h: size.height});
+  const prevSizeRef = useRef({ w: size.width, h: size.height });
 
   useEffect(() => {
     const aspect = size.width / Math.max(1, size.height);
@@ -3338,7 +3338,7 @@ function CameraSetup({status}: {status: GameState['status']}): null {
     const sizeChanged =
       prevSizeRef.current.w !== size.width ||
       prevSizeRef.current.h !== size.height;
-    prevSizeRef.current = {w: size.width, h: size.height};
+    prevSizeRef.current = { w: size.width, h: size.height };
 
     // Snap only on first mount or viewport resize; status transitions lerp smoothly in useFrame
     if (!initializedRef.current || sizeChanged) {
@@ -3405,7 +3405,7 @@ function canCreateWebGLContext(): boolean {
   }
 }
 
-function WebGlUnavailableFallback({lang}: {lang: Language}): React.ReactElement {
+function WebGlUnavailableFallback({ lang }: { lang: Language }): React.ReactElement {
   return (
     <div
       role="alert"
@@ -3428,10 +3428,10 @@ interface CanvasErrorBoundaryState {
 
 class CanvasErrorBoundary extends Component {
   declare readonly props: CanvasErrorBoundaryProps;
-  state: CanvasErrorBoundaryState = {error: null};
+  state: CanvasErrorBoundaryState = { error: null };
 
   static getDerivedStateFromError(error: Error): CanvasErrorBoundaryState {
-    return {error};
+    return { error };
   }
 
   componentDidCatch(error: Error): void {
@@ -3441,7 +3441,7 @@ class CanvasErrorBoundary extends Component {
   }
 
   render(): React.ReactNode {
-    const {error} = this.state;
+    const { error } = this.state;
     if (error) {
       if (!WEBGL_CONTEXT_ERROR_RE.test(error.message ?? '')) {
         throw error;
@@ -3478,6 +3478,7 @@ export function Game({
   externalInputRef?: React.MutableRefObject<InputSnapshot>;
   isPaused: boolean;
   onToggleMenu: () => void;
+
   comboRatioRef?: React.MutableRefObject<number>;
   onFeedbackPopup?: (popup: Omit<FeedbackPopup, 'id'>) => void;
   onBombFlash?: () => void;
@@ -3486,7 +3487,7 @@ export function Game({
   onSceneReady?: () => void;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const inputRef = useInput(containerRef, {enabled: true, externalInputRef});
+  const inputRef = useInput(containerRef, { enabled: true, externalInputRef });
   const [webGlAvailable, setWebGlAvailable] = useState(canCreateWebGLContext);
   const prewarmTriggerRef = useRef(false);
 
@@ -3525,7 +3526,7 @@ export function Game({
           (typeof OffscreenCanvas !== 'undefined' &&
             canvasOrProps instanceof OffscreenCanvas);
         const options = isCanvasElement
-          ? {canvas: canvasOrProps}
+          ? { canvas: canvasOrProps }
           : (canvasOrProps as Record<string, unknown>);
         const renderer = new THREE.WebGLRenderer({
           ...options,
@@ -3537,7 +3538,7 @@ export function Game({
       } catch (err) {
         console.error(err);
         setWebGlAvailable(false);
-        return new Promise<never>(() => {});
+        return new Promise<never>(() => { });
       }
     },
     [],
